@@ -1,0 +1,2 @@
+import { BriefcaseBusiness, ChartCandlestick, CodeXml, Package, Palette, ReceiptIndianRupee, School, ShieldCheck, Store, Wrench } from 'lucide-react'
+export const ICONS: Record<string, typeof Package> = { box: Package, briefcase: BriefcaseBusiness, receipt: ReceiptIndianRupee, school: School, chart: ChartCandlestick, code: CodeXml, palette: Palette, shield: ShieldCheck, store: Store, wrench: Wrench }

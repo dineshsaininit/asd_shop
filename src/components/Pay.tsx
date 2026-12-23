@@ -29,7 +29,7 @@ export function PayForm({ start, label, children, what, className }: { start: (f
       const R = await load()
       const r = new R({
         key: d.pay.key, order_id: d.pay.rzpOrderId, amount: d.pay.amount, currency: 'INR', name: 'ASD Shop', description: what,
-        prefill: { name: d.name, email: d.email, contact: d.phone.replace(/\D/g, '').replace(/^(?:91|0)?(\d{10})$/, '+91$1') }, theme: { color: '#47092f' },
+        prefill: { name: d.name, email: d.email, contact: d.phone.replace(/\D/g, '').replace(/^(?:91|0)?(\d{10})$/, '+91$1') }, theme: { color: '#053b2a' },
         handler: (x: never) => go(() => confirmRazorpay(x), (res) => { if (res.error) later(d) }),
         modal: { ondismiss: () => { toast('Payment not completed. You can try again any time.', true); later(d) } },
       })
@@ -41,16 +41,16 @@ export function PayForm({ start, label, children, what, className }: { start: (f
     <>
       <form className={className} onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); go(() => start(fd), (r) => { if (r.data) void begin(r.data as Start) }) }}>
         <fieldset disabled={busy || open} className="contents">{children}
-          <button className="btn-gold min-h-13 w-full text-lg">{busy || open ? <Loader2 size={20} className="animate-spin" /> : <Lock size={18} />}{label}</button>
+          <button className="btn-brand min-h-13 w-full text-lg">{busy || open ? <Loader2 size={20} className="animate-spin" /> : <Lock size={18} />}{label}</button>
         </fieldset>
       </form>
-      <dialog ref={dlg} aria-label="Practice payment" onCancel={() => demo && later(demo)} className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-ink shadow-lift backdrop:bg-[#14040d]/70">
+      <dialog ref={dlg} aria-label="Practice payment" onCancel={() => demo && later(demo)} className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-ink shadow-lift backdrop:bg-[#03140e]/70">
         {demo && <div>
           <div className="bg-warnsoft px-6 py-3 font-semibold text-warn">Practice mode: no real money moves</div>
           <div className="p-6">
             <p className="text-mute">{what}</p><p className="num mt-1 text-4xl font-bold">{inr(demo.pay.amount)}</p>
             <p className="mt-4 text-[15px] text-mute">Razorpay opens here once your keys are added. Until then, use this button to try the full flow.</p>
-            <button type="button" disabled={busy} className="btn-gold mt-6 w-full" onClick={() => go(() => confirmDemo(demo.pay.paymentId))}>{busy && <Loader2 size={18} className="animate-spin" />}Complete practice payment</button>
+            <button type="button" disabled={busy} className="btn-brand mt-6 w-full" onClick={() => go(() => confirmDemo(demo.pay.paymentId))}>{busy && <Loader2 size={18} className="animate-spin" />}Complete practice payment</button>
             <button type="button" className="btn-line mt-3 w-full" onClick={() => { dlg.current?.close(); later(demo) }}>Not now</button>
           </div></div>}
       </dialog>

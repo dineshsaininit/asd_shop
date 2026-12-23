@@ -6,7 +6,7 @@ import Link from 'next/link'
 import type { Result } from '@/lib/act'
 import { inr } from '@/lib/format'
 import { addToCart, setQty, toggleWish } from '@/actions/shop'
-import { Box } from './Box'
+import { Chip } from './Chip'
 
 type Toast = { id: number; msg: string; bad?: boolean }
 const Ctx = createContext<(msg: string, bad?: boolean) => void>(() => {})
@@ -22,7 +22,7 @@ export function Toaster({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={push}>
       {children}
       <div className="noprint pointer-events-none fixed inset-x-0 bottom-36 z-[90] flex flex-col items-center gap-2 px-4 md:bottom-6" role="status" aria-live="polite">
-        {list.map((t) => <div key={t.id} className={`pop pointer-events-auto max-w-md rounded-xl px-4 py-3 font-medium shadow-lift ${t.bad ? 'bg-badsoft text-bad border border-bad/30' : 'bg-[#25091c] text-white border border-white/15'}`}>{t.msg}</div>)}
+        {list.map((t) => <div key={t.id} className={`pop pointer-events-auto max-w-md rounded-xl px-4 py-3 font-medium shadow-lift ${t.bad ? 'bg-badsoft text-bad border border-bad/30' : 'bg-[#04231a] text-white border border-white/15'}`}>{t.msg}</div>)}
       </div>
     </Ctx.Provider>
   )
@@ -62,7 +62,7 @@ export function Pop({ label, title, className = 'btn-line', children }: { label:
   return (
     <>
       <button type="button" className={className} onClick={() => ref.current?.showModal()}>{label}</button>
-      <dialog ref={ref} aria-label={title} onClick={(e) => e.target === ref.current && ref.current?.close()} className="m-auto w-[min(520px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-left text-ink shadow-lift backdrop:bg-[#14040d]/60 open:pop">
+      <dialog ref={ref} aria-label={title} onClick={(e) => e.target === ref.current && ref.current?.close()} className="m-auto w-[min(520px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-left text-ink shadow-lift backdrop:bg-[#03140e]/60 open:pop">
         <div className="p-6 whitespace-normal">
           <div className="mb-4 flex items-start justify-between gap-4"><h2 className="text-xl">{title}</h2><button type="button" aria-label="Close" className="-m-2 rounded-lg p-2 hover:bg-soft" onClick={() => ref.current?.close()}><X size={20} /></button></div>
           {children}
@@ -75,13 +75,13 @@ export function CloseOnDone({ action, children, className }: { action: (fd: Form
   const r = useRef<HTMLDivElement>(null)
   return <div ref={r}><Form action={action} className={className} reset onDone={(x) => { if (!x.error) r.current?.closest('dialog')?.close() }}>{children}</Form></div>
 }
-export function Submit({ children, className = 'btn-gold', name, value }: { children: React.ReactNode; className?: string; name?: string; value?: string }) {
+export function Submit({ children, className = 'btn-brand', name, value }: { children: React.ReactNode; className?: string; name?: string; value?: string }) {
   return <button className={className} name={name} value={value}>{children}</button>
 }
 
 export function AddBtn({ planId, buy, className, children }: { planId: number; buy?: boolean; className?: string; children?: React.ReactNode }) {
   const [busy, go] = useAct()
-  return <button type="button" disabled={busy} className={className ?? (buy ? 'btn-gold' : 'btn-line')} onClick={() => go(() => addToCart(planId, buy))}>{busy ? <Loader2 size={18} className="animate-spin" /> : !buy && <ShoppingCart size={18} />}{children ?? (buy ? 'Buy now' : 'Add to cart')}</button>
+  return <button type="button" disabled={busy} className={className ?? (buy ? 'btn-brand' : 'btn-line')} onClick={() => go(() => addToCart(planId, buy))}>{busy ? <Loader2 size={18} className="animate-spin" /> : !buy && <ShoppingCart size={18} />}{children ?? (buy ? 'Buy now' : 'Add to cart')}</button>
 }
 export function Wish({ id, on, className = '' }: { id: number; on?: boolean; className?: string }) {
   const [busy, go] = useAct(), [v, set] = useState(Boolean(on))
@@ -108,7 +108,7 @@ export function Countdown({ to, className = '' }: { to: string; className?: stri
 }
 export function StarInput({ value = 0 }: { value?: number }) {
   const [v, set] = useState(value)
-  return <div className="flex gap-1" role="radiogroup" aria-label="Star rating">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="cursor-pointer p-1 has-focus-visible:outline-3 has-focus-visible:outline-gold rounded"><input type="radio" name="rating" value={n} checked={v === n} onChange={() => set(n)} className="sr-only" aria-label={`${n} star${n > 1 ? 's' : ''}`} /><Star size={30} className={n <= v ? 'fill-gold text-gold' : 'text-line'} /></label>)}</div>
+  return <div className="flex gap-1" role="radiogroup" aria-label="Star rating">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="cursor-pointer p-1 has-focus-visible:outline-3 has-focus-visible:outline-brand rounded"><input type="radio" name="rating" value={n} checked={v === n} onChange={() => set(n)} className="sr-only" aria-label={`${n} star${n > 1 ? 's' : ''}`} /><Star size={30} className={n <= v ? 'fill-star text-star' : 'text-line'} /></label>)}</div>
 }
 
 type Sug = { slug: string; name: string; category: string; price: number; palette: number; pattern: string }
@@ -127,15 +127,15 @@ export function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
   const go = (to: string) => { setOpen(false); input.current?.blur(); router.push(to) }
   return (
     <form role="search" className="relative w-full" onSubmit={(e) => { e.preventDefault(); go(at >= 0 && list[at] ? `/p/${list[at].slug}` : `/search?q=${encodeURIComponent(v.trim())}`) }}>
-      <div className="flex h-12 items-center rounded-xl bg-white text-[#25091c] ring-gold focus-within:ring-3">
-        <Search size={20} className="ml-4 shrink-0 text-[#74596a]" />
-        <input ref={input} autoFocus={autoFocus} value={v} onChange={(e) => { set(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 160)} placeholder="Search billing, ERP, design tools…" aria-label="Search software" autoComplete="off" className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-[#74596a]"
+      <div className="flex h-12 items-center rounded-xl bg-white text-[#04231a] ring-brand focus-within:ring-3">
+        <Search size={20} className="ml-4 shrink-0 text-[#4f6b60]" />
+        <input ref={input} autoFocus={autoFocus} value={v} onChange={(e) => { set(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 160)} placeholder="Search billing, ERP, design tools…" aria-label="Search software" autoComplete="off" className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-[#4f6b60]"
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setAt((a) => Math.min(a + 1, list.length - 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setAt((a) => Math.max(a - 1, -1)) } if (e.key === 'Escape') setOpen(false) }} />
-        <button className="m-1.5 h-9 rounded-lg bg-gold px-4 font-semibold text-[#25091c] hover:brightness-105 max-sm:hidden">Search</button>
+        <button className="m-1.5 h-9 rounded-lg bg-brand px-4 font-semibold text-[#04231a] hover:brightness-105 max-sm:hidden">Search</button>
       </div>
       {open && list.length > 0 && (
         <ul className="pop absolute inset-x-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-xl border border-line bg-card py-1 text-ink shadow-lift">
-          {list.map((s, i) => <li key={s.slug}><button type="button" onMouseDown={(e) => { e.preventDefault(); go(`/p/${s.slug}`) }} className={`flex w-full items-center gap-4 px-4 py-2 text-left ${i === at ? 'bg-soft' : 'hover:bg-soft'}`}><Box {...s} w={28} /><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{s.name}</span><span className="block text-sm text-mute">{s.category}</span></span><span className="num font-semibold">{s.price ? inr(s.price) : 'Free'}</span></button></li>)}
+          {list.map((s, i) => <li key={s.slug}><button type="button" onMouseDown={(e) => { e.preventDefault(); go(`/p/${s.slug}`) }} className={`flex w-full items-center gap-4 px-4 py-2 text-left ${i === at ? 'bg-soft' : 'hover:bg-soft'}`}><Chip {...s} w={28} /><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{s.name}</span><span className="block text-sm text-mute">{s.category}</span></span><span className="num font-semibold">{s.price ? inr(s.price) : 'Free'}</span></button></li>)}
         </ul>
       )}
     </form>
@@ -157,8 +157,8 @@ export function CompareTray() {
   if (!l.length) return null
   return (
     <div className="noprint pop fixed right-4 bottom-36 z-40 flex items-center gap-4 rounded-2xl border border-line bg-card py-3 pr-3 pl-5 shadow-lift md:bottom-6">
-      <div className="flex gap-4">{l.map((x) => <button key={x.id} type="button" title={`Remove ${x.name}`} aria-label={`Remove ${x.name} from compare`} onClick={() => writeCmp(readCmp().filter((y) => y.id !== x.id))}><Box {...x} w={30} /></button>)}</div>
-      {l.length > 1 ? <Link href={`/compare?ids=${l.map((x) => x.id).join(',')}`} className="btn-plum btn-sm">Compare {l.length}</Link> : <span className="pr-2 text-sm text-mute">Pick one more</span>}
+      <div className="flex gap-4">{l.map((x) => <button key={x.id} type="button" title={`Remove ${x.name}`} aria-label={`Remove ${x.name} from compare`} onClick={() => writeCmp(readCmp().filter((y) => y.id !== x.id))}><Chip {...x} w={30} /></button>)}</div>
+      {l.length > 1 ? <Link href={`/compare?ids=${l.map((x) => x.id).join(',')}`} className="btn-deep btn-sm">Compare {l.length}</Link> : <span className="pr-2 text-sm text-mute">Pick one more</span>}
     </div>
   )
 }
@@ -170,5 +170,5 @@ export function Reveal({ action, children }: { action: () => Promise<Result>; ch
   const [busy, go] = useAct(), [v, set] = useState('')
   return v ? <span className="inline-flex flex-wrap items-center gap-2"><code className="rounded-lg bg-soft px-2 py-1 text-sm break-all">{v}</code><CopyBtn text={v} /></span> : <button type="button" disabled={busy} className="btn-line btn-sm" onClick={() => go(action, (r) => r.data && set(String(r.data)))}>{children}</button>
 }
-export const PrintBtn = () => <button type="button" className="btn-gold noprint" onClick={() => window.print()}>Print or save PDF</button>
+export const PrintBtn = () => <button type="button" className="btn-brand noprint" onClick={() => window.print()}>Print or save PDF</button>
 export type { Act }

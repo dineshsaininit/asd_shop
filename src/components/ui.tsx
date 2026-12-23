@@ -1,19 +1,19 @@
 import Link from 'next/link'
-import { BadgeCheck, BriefcaseBusiness, ChartCandlestick, CodeXml, Package, Palette, ReceiptIndianRupee, School, ShieldCheck, Star, Store, Wrench } from 'lucide-react'
+import { BadgeCheck, Star } from 'lucide-react'
 import type { Row } from '@/lib/db'
 import { inr, num, off } from '@/lib/format'
-import { Box } from './Box'
+import { Chip } from './Chip'
 import { AddBtn, CompareBtn, Countdown, Wish } from './client'
 
-export const ICONS: Record<string, typeof Package> = { box: Package, briefcase: BriefcaseBusiness, receipt: ReceiptIndianRupee, school: School, chart: ChartCandlestick, code: CodeXml, palette: Palette, shield: ShieldCheck, store: Store, wrench: Wrench }
+export { ICONS } from './icons'
 export function Logo({ sub, light = true }: { sub?: string; light?: boolean }) {
-  return <span className={`inline-flex items-center gap-2.5 ${light ? 'text-white' : 'text-ink'}`}><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden><path d="M1 5 L9 1 V29 L1 26Z" fill="#c97f00" /><rect x="9" y="1" width="20" height="28" rx="1" fill="#ffb31a" /><path d="M14 23 L19 8 L24 23 M16 18.5 H22" stroke="#47092f" strokeWidth="2.8" fill="none" /></svg><span className="text-[23px] leading-none font-extrabold tracking-tight whitespace-nowrap" style={{ fontStretch: '125%' }}>ASD Shop{sub && <span className="block pt-1 text-[13px] font-medium tracking-normal opacity-75" style={{ fontStretch: '100%' }}>{sub}</span>}</span></span>
+  return <span className={`inline-flex items-center gap-2.5 ${light ? 'text-white' : 'text-ink'}`}><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden><path d="M1 11h32M1 17h32M1 23h32M11 1v32M17 1v32M23 1v32" stroke="#e4bd66" strokeWidth="2.400" /><rect x="5" y="5" width="24" height="24" rx="4.500" fill="#22d67f" /><path d="M11 24 L17 10.500 L23 24 M13.300 19.800 H20.700" stroke="#04231a" strokeWidth="2.900" fill="none" /></svg><span className="text-[23px] leading-none font-extrabold tracking-tight whitespace-nowrap" style={{ fontStretch: '125%' }}>ASD Shop{sub && <span className="block pt-1 text-[13px] font-medium tracking-normal opacity-75" style={{ fontStretch: '100%' }}>{sub}</span>}</span></span>
 }
 export function Rating({ v, n }: { v: number; n: number }) {
   if (!n) return <span className="text-sm text-mute">No reviews yet</span>
   return <span className="num inline-flex items-center gap-1.5 text-sm text-mute"><span className="pill bg-[#0b7446] text-white">{v.toFixed(1)}<Star size={11} className="fill-white" /></span>{num(n)}</span>
 }
-export const Stars = ({ v }: { v: number }) => <span className="inline-flex" role="img" aria-label={`${v} out of 5 stars`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} className={i <= v ? 'fill-gold text-gold' : 'text-line'} />)}</span>
+export const Stars = ({ v }: { v: number }) => <span className="inline-flex" role="img" aria-label={`${v} out of 5 stars`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} className={i <= v ? 'fill-star text-star' : 'text-line'} />)}</span>
 export function Price({ price, mrp, big }: { price: number; mrp: number; big?: boolean }) {
   const o = off(price, mrp)
   return <span className="num inline-flex flex-wrap items-baseline gap-x-2"><span className={big ? 'text-4xl font-bold' : 'text-lg font-bold sm:text-xl'}>{price ? inr(price) : 'Free'}</span>{o > 0 && <><s className={`text-mute ${big ? 'text-lg' : 'text-[15px]'}`}>{inr(mrp)}</s><span className={`font-semibold text-ok ${big ? 'text-lg' : 'text-[15px]'}`}>{o}% off</span></>}</span>
@@ -23,8 +23,8 @@ export function Card({ p, wished, className = '' }: { p: Row; wished?: boolean; 
     <article className={`card group relative flex flex-col overflow-hidden transition hover:shadow-lift ${className}`}>
       <Link href={`/p/${p.slug}`} className="pull flex flex-1 flex-col">
         <div className="stage relative grid h-46 place-items-center pt-3 [--cw:98px] sm:h-60 sm:[--cw:128px]">
-          <Box name={p.name} maker={p.store_name} palette={p.palette} pattern={p.pattern} w="var(--cw)" />
-          {p.deal_ends_at && <span className="pill absolute top-3 left-3 z-10 bg-[#25091c] text-white"><span className="max-sm:sr-only">Ends in</span> <Countdown to={new Date(p.deal_ends_at).toISOString()} /></span>}
+          <Chip name={p.name} maker={p.store_name} palette={p.palette} pattern={p.pattern} w="var(--cw)" />
+          {p.deal_ends_at && <span className="pill absolute top-3 left-3 z-10 bg-[#04231a] text-white"><span className="max-sm:sr-only">Ends in</span> <Countdown to={new Date(p.deal_ends_at).toISOString()} /></span>}
         </div>
         <div className="flex flex-1 flex-col px-3 pt-3 sm:px-4 sm:pt-4">
           <h3 className="line-clamp-1 font-semibold sm:text-lg">{p.name}</h3>
@@ -52,7 +52,7 @@ export function Status({ s }: { s: string }) {
 }
 export const Verified = () => <BadgeCheck size={17} className="inline text-link" aria-label="Verified store" />
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
-  return <div className="card flex flex-col items-center px-6 py-14 text-center"><div className="mb-6 opacity-40 grayscale"><Box name="Empty" palette={9} pattern="grid" w={70} /></div><h2 className="text-xl">{title}</h2>{children && <div className="mt-2 max-w-md text-mute">{children}</div>}</div>
+  return <div className="card flex flex-col items-center px-6 py-14 text-center"><div className="mb-6 opacity-40 grayscale"><Chip name="Empty" palette={9} pattern="matrix" w={70} /></div><h2 className="text-xl">{title}</h2>{children && <div className="mt-2 max-w-md text-mute">{children}</div>}</div>
 }
 export function Head({ title, sub, children }: { title: string; sub?: React.ReactNode; children?: React.ReactNode }) {
   return <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-3xl">{title}</h1>{sub && <p className="mt-1.5 text-mute">{sub}</p>}</div>{children && <div className="flex flex-wrap gap-2">{children}</div>}</div>
@@ -65,7 +65,7 @@ export function Field({ label, hint, children, className = '' }: { label: string
   return <label className={`block ${className}`}><span className="label">{label}</span>{children}{hint && <span className="hint block">{hint}</span>}</label>
 }
 export const Tabs = ({ items, at, href }: { items: [string, string, number?][]; at: string; href: (k: string) => string }) => (
-  <nav className="mb-5 flex gap-1.5 overflow-x-auto">{items.map(([k, l, n]) => <Link key={k} href={href(k)} aria-current={k === at ? 'page' : undefined} className={`flex min-h-10 items-center gap-2 rounded-lg px-4 font-semibold whitespace-nowrap ${k === at ? 'bg-plum text-white dark:bg-plum2' : 'text-mute hover:bg-soft hover:text-ink'}`}>{l}{n ? <span className="num rounded bg-gold px-1.5 text-sm text-[#25091c]">{n}</span> : null}</Link>)}</nav>
+  <nav className="mb-5 flex gap-1.5 overflow-x-auto">{items.map(([k, l, n]) => <Link key={k} href={href(k)} aria-current={k === at ? 'page' : undefined} className={`flex min-h-10 items-center gap-2 rounded-lg px-4 font-semibold whitespace-nowrap ${k === at ? 'bg-deep text-white dark:bg-deep2' : 'text-mute hover:bg-soft hover:text-ink'}`}>{l}{n ? <span className="num rounded bg-brand px-1.5 text-sm text-[#04231a]">{n}</span> : null}</Link>)}</nav>
 )
 export const Table = ({ head, children }: { head: string[]; children: React.ReactNode }) => <div className="card overflow-x-auto"><table className="tbl"><thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
-export const Mini = ({ p }: { p: Row }) => <div className="w-9 shrink-0 pl-1"><Box name={p.name} palette={p.palette} pattern={p.pattern} w={30} /></div>
+export const Mini = ({ p }: { p: Row }) => <div className="w-9 shrink-0 pl-1"><Chip name={p.name} palette={p.palette} pattern={p.pattern} w={30} /></div>

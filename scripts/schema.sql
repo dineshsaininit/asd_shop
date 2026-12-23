@@ -39,7 +39,7 @@ create table if not exists products (
   delivery text not null default 'license' check (delivery in ('license','download','saas')),
   key_mode text not null default 'auto' check (key_mode in ('auto','pool')),
   access_url text, version text not null default '1.0', demo_url text, docs_url text,
-  palette int not null default 0, pattern text not null default 'grid', images text[] not null default '{}',
+  palette int not null default 0, pattern text not null default 'circuit', images text[] not null default '{}',
   status text not null default 'draft' check (status in ('draft','pending','live','rejected','archived')), status_note text,
   featured boolean not null default false, deal_ends_at timestamptz,
   views int not null default 0, sold int not null default 0, rating_avg real not null default 0, rating_count int not null default 0,

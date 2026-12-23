@@ -46,8 +46,8 @@ export async function setProduct(id: number, to: 'live' | 'rejected' | 'archived
 export async function toggleFeatured(id: number) {
   return run(async () => {
     const a = await needAdmin(), p = await one('update products set featured=not featured where id=$1 returning name,featured', [int(id)])
-    await audit(a.id, p!.featured ? 'Put on home shelf' : 'Removed from home shelf', p!.name)
-    return { ok: p!.featured ? 'On the home shelf' : 'Removed from the home shelf' }
+    await audit(a.id, p!.featured ? 'Featured on home page' : 'Removed from home page', p!.name)
+    return { ok: p!.featured ? 'Now featured on the home page' : 'Removed from the home page' }
   })
 }
 export async function refundApprove(itemId: number) {

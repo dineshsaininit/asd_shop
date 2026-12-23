@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { checkout } from '@/actions/shop'
-import { Box } from '@/components/Box'
+import { Chip } from '@/components/Chip'
 import { PayForm } from '@/components/Pay'
 import { Totals } from '@/components/Totals'
 import { Field } from '@/components/ui'
@@ -33,7 +33,7 @@ export default async function Page() {
             <div className="mt-2 sm:col-span-2" />
             <p className="text-sm text-mute sm:col-span-2 sm:row-start-6">By paying you accept the <a href="/help/terms" className="link">terms</a> and <a href="/help/refunds" className="link">refund policy</a>.</p>
           </PayForm></div>
-        <aside className="card p-5"><ul className="mb-5 space-y-4">{lines.map((l) => <li key={l.plan_id} className="flex items-center gap-5 pl-2"><Box name={l.name} palette={l.palette} pattern={l.pattern} w={38} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{l.name}</p><p className="text-sm text-mute">{l.plan_name}{l.qty > 1 && ` × ${l.qty}`}</p></div><span className="num">{inr(l.price * l.qty)}</span></li>)}</ul><Totals t={t} /></aside>
+        <aside className="card p-5"><ul className="mb-5 space-y-4">{lines.map((l) => <li key={l.plan_id} className="flex items-center gap-5 pl-2"><Chip name={l.name} palette={l.palette} pattern={l.pattern} w={38} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{l.name}</p><p className="text-sm text-mute">{l.plan_name}{l.qty > 1 && ` × ${l.qty}`}</p></div><span className="num">{inr(l.price * l.qty)}</span></li>)}</ul><Totals t={t} /></aside>
       </div></div>
   )
 }

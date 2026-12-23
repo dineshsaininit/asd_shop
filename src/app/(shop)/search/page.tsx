@@ -34,12 +34,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       <div>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div><h1 className="text-3xl">{sp.q ? <>Results for “{sp.q}”</> : cat?.name ?? (sp.deals ? 'Deals running now' : 'All software')}</h1><p className="mt-1 text-mute">{num(res.total)} {res.total === 1 ? 'product' : 'products'}{cat && !sp.q ? `. ${cat.blurb}` : ''}</p></div>
-          <div className="flex max-w-full gap-1 overflow-x-auto max-lg:-mx-4 max-lg:max-w-[100vw] max-lg:px-4 [scrollbar-width:none]">{SORTS.map(([k, l]) => { const on = (sp.sort ?? (sp.q ? '' : 'popular')) === k; return <Link key={k} href={to({ sort: k })} aria-current={on || undefined} className={`rounded-lg px-3 py-2 text-[15px] font-semibold whitespace-nowrap ${on ? 'bg-plum text-white dark:bg-plum2' : 'text-mute hover:bg-soft max-lg:bg-card max-lg:border max-lg:border-line'}`}>{l}</Link> })}</div>
+          <div className="flex max-w-full gap-1 overflow-x-auto max-lg:-mx-4 max-lg:max-w-[100vw] max-lg:px-4 [scrollbar-width:none]">{SORTS.map(([k, l]) => { const on = (sp.sort ?? (sp.q ? '' : 'popular')) === k; return <Link key={k} href={to({ sort: k })} aria-current={on || undefined} className={`rounded-lg px-3 py-2 text-[15px] font-semibold whitespace-nowrap ${on ? 'bg-deep text-white dark:bg-deep2' : 'text-mute hover:bg-soft max-lg:bg-card max-lg:border max-lg:border-line'}`}>{l}</Link> })}</div>
         </div>
         <details className="card mb-5 p-4 lg:hidden"><summary className="font-semibold">Filters</summary><div className="mt-4">{filters}</div></details>
         {res.rows.length ? <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">{res.rows.map((p) => <Card key={p.id} p={p} wished={wished.has(p.id)} />)}</div>
-          : <Empty title="No software matches that"><p>Try fewer filters or a shorter search.</p><Link href="/search" className="btn-gold mt-5">Show everything</Link></Empty>}
-        {pages > 1 && <nav aria-label="Pages" className="mt-8 flex justify-center gap-2">{Array.from({ length: pages }, (_, i) => i + 1).filter((i) => Math.abs(i - page) < 4).map((i) => <Link key={i} href={to({ page: String(i) })} className={i === page ? 'btn-plum' : 'btn-line'}>{i}</Link>)}</nav>}
+          : <Empty title="No software matches that"><p>Try fewer filters or a shorter search.</p><Link href="/search" className="btn-brand mt-5">Show everything</Link></Empty>}
+        {pages > 1 && <nav aria-label="Pages" className="mt-8 flex justify-center gap-2">{Array.from({ length: pages }, (_, i) => i + 1).filter((i) => Math.abs(i - page) < 4).map((i) => <Link key={i} href={to({ page: String(i) })} className={i === page ? 'btn-deep' : 'btn-line'}>{i}</Link>)}</nav>}
       </div>
     </div>
   )

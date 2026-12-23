@@ -9,7 +9,7 @@ import { settings } from '@/lib/settings'
 
 const db = () => pool() as unknown as Db
 const PLATFORMS = ['Windows', 'macOS', 'Linux', 'Web', 'Android', 'iOS']
-const PATTERNS = ['grid', 'waves', 'orbit', 'bars', 'peaks', 'tiles', 'rays', 'dots', 'stairs', 'rings']
+const PATTERNS = ['circuit', 'matrix', 'wave', 'orbit', 'bars', 'signal', 'radar', 'data', 'code', 'layers', 'network']
 
 const storeFields = (fd: FormData) => {
   const gstin = str(fd, 'gstin', { max: 15 }).toUpperCase(), pan = str(fd, 'pan', { min: 10, max: 10, label: 'PAN' }).toUpperCase()
@@ -101,7 +101,7 @@ export async function saveProduct(productId: number | null, fd: FormData) {
     const vals = [cat.id, name, str(fd, 'tagline', { min: 10, max: 120, label: 'Short pitch' }), str(fd, 'description', { min: 40, max: 8000, label: 'Description' }),
       str(fd, 'features', { max: 3000, label: 'Features' }).split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 20), platforms, str(fd, 'requirements', { max: 600 }), delivery, key_mode, access,
       str(fd, 'version', { max: 20 }) || '1.0', url(fd, 'demo_url', 'Demo link'), url(fd, 'docs_url', 'Documentation link'), int(fd.get('palette') ?? 0, 0, 11, 'Palette'),
-      PATTERNS.includes(str(fd, 'pattern')) ? str(fd, 'pattern') : 'grid', images, dealPct, dealEnd]
+      PATTERNS.includes(str(fd, 'pattern')) ? str(fd, 'pattern') : 'circuit', images, dealPct, dealEnd]
     const submit = fd.get('intent') === 'submit', auto = (await settings()).autoApprove && u.sellerStatus === 'approved'
     // A live product whose words change stays live; the audit trail and moderation tools cover abuse.
     const status = submit ? (old?.status === 'live' || auto ? 'live' : 'pending') : old?.status === 'live' ? 'live' : 'draft'

@@ -4,10 +4,10 @@ import { Toaster } from '@/components/client'
 import { appUrl } from '@/lib/settings'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(appUrl()), title: { default: 'ASD Shop: software, off the shelf', template: '%s | ASD Shop' },
+  metadataBase: new URL(appUrl()), title: { default: 'ASD Shop: plug in better software', template: '%s | ASD Shop' },
   description: 'Buy business, billing, education, trading and design software from independent Indian makers. Instant licence keys, GST invoices, secure Razorpay payments.',
 }
-export const viewport: Viewport = { themeColor: '#47092f', viewportFit: 'cover' }
+export const viewport: Viewport = { themeColor: '#053b2a', viewportFit: 'cover' }
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
