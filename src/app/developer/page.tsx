@@ -1,0 +1,28 @@
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { Columns } from '@/components/Chart'
+import { Head, Stat, Status, Table } from '@/components/ui'
+import { one, q } from '@/lib/db'
+import { needAdmin } from '@/lib/auth'
+import { ago, inr, inrShort, num } from '@/lib/format'
+import { demoPay, rzpReady } from '@/lib/razorpay'
+import { daily } from '@/lib/series'
+export default async function Page() {
+  await needAdmin()
+  const [m, chart, signups, top, recent, w] = await Promise.all([
+    one(`select coalesce((select sum(total) from orders where paid_at>((((now() at time zone 'Asia/Kolkata')::date-29)::timestamp) at time zone 'Asia/Kolkata')),0) gmv, coalesce((select sum(total) from orders where paid_at between ((((now() at time zone 'Asia/Kolkata')::date-29)::timestamp) at time zone 'Asia/Kolkata')-interval '30 days' and ((((now() at time zone 'Asia/Kolkata')::date-29)::timestamp) at time zone 'Asia/Kolkata')),0) prev,
+      coalesce((select sum(i.total-i.earning) from order_items i join orders o on o.id=i.order_id where o.paid_at>((((now() at time zone 'Asia/Kolkata')::date-29)::timestamp) at time zone 'Asia/Kolkata') and i.status<>'refunded'),0) cut, coalesce((select sum(amount) from payments where purpose='seller_fee' and status='paid' and paid_at>((((now() at time zone 'Asia/Kolkata')::date-29)::timestamp) at time zone 'Asia/Kolkata')),0) fees,
+      (select count(*) from orders where paid_at>((((now() at time zone 'Asia/Kolkata')::date-29)::timestamp) at time zone 'Asia/Kolkata')) orders, (select count(*) from users) users, (select count(*) from sellers where status='approved') sellers, (select count(*) from products where status='live') products, coalesce((select sum(amount) from ledger),0) owed`),
+    daily('sum(o.total)', 'orders o', 'o.paid_at', 'o.paid_at is not null'), daily('count(*)', 'users', 'created_at', 'true'),
+    q("select s.id,s.store_name,sum(i.total) t,count(*) n from order_items i join orders o on o.id=i.order_id join sellers s on s.id=i.seller_id where o.paid_at>((((now() at time zone 'Asia/Kolkata')::date-29)::timestamp) at time zone 'Asia/Kolkata') and i.status<>'refunded' group by s.id order by 3 desc limit 6"),
+    q('select o.number,o.total,o.status,o.paid_at,o.created_at,u.name from orders o join users u on u.id=o.user_id order by coalesce(o.paid_at,o.created_at) desc limit 7'),
+    one("select (select count(*) from sellers where status='pending') s,(select count(*) from products where status='pending') p,(select count(*) from order_items where status in ('refund_requested','refunding')) r,(select count(*) from payouts where status='requested') o,(select count(*) from tickets where status='open') t")])
+  const x = m!, g = x.prev ? Math.round((x.gmv / x.prev - 1) * 100) : null, max = top[0]?.t || 1
+  const todo = ([[w!.s, w!.s === 1 ? 'store to review' : 'stores to review', '/developer/sellers'], [w!.p, w!.p === 1 ? 'product to review' : 'products to review', '/developer/products?status=pending'], [w!.r, w!.r === 1 ? 'refund to decide' : 'refunds to decide', '/developer/refunds'], [w!.o, w!.o === 1 ? 'payout to send' : 'payouts to send', '/developer/payouts'], [w!.t, w!.t === 1 ? 'open ticket' : 'open tickets', '/developer/tickets']] as [number, string, string][]).filter(([n]) => n)
+  return <><Head title="Overview" sub="Last 30 days across the whole marketplace"><span className={`pill px-3 py-2 ${rzpReady() ? 'bg-oksoft text-ok' : 'bg-warnsoft text-warn'}`}>{rzpReady() ? 'Razorpay connected' : demoPay() ? 'Practice payments: add Razorpay keys' : 'Payments off: add Razorpay keys'}</span></Head>
+    {todo.length > 0 && <div className="mb-6 flex flex-wrap gap-3">{todo.map(([n, l, h]) => <Link key={h} href={h} className="flex min-h-12 items-center gap-3 rounded-xl bg-gold px-5 font-semibold text-[#25091c] hover:brightness-105"><b className="num text-xl">{n}</b>{l}<ArrowRight size={17} /></Link>)}</div>}
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"><Stat label="Sales" value={inrShort(x.gmv)} note={g !== null ? `${g >= 0 ? '+' : ''}${g}% on the 30 days before` : undefined} href="/developer/orders" /><Stat label="Platform income" value={inrShort(x.cut + x.fees)} note={`${inrShort(x.cut)} commission, ${inrShort(x.fees)} store fees`} /><Stat label="Orders" value={num(x.orders)} note={x.orders ? `${inr(Math.round(x.gmv / x.orders / 100) * 100)} each on average` : undefined} /><Stat label="Owed to sellers" value={inrShort(x.owed)} href="/developer/payouts" /></div>
+    <div className="mt-6"><Columns data={chart} title="Sales" money /></div>
+    <div className="mt-6 grid items-start gap-6 xl:grid-cols-2"><Columns data={signups} title="New accounts" small /><section className="card p-5"><h2 className="mb-4 text-lg">Top stores</h2><ul className="space-y-3.5">{top.map((s) => <li key={s.id}><div className="flex justify-between"><span className="font-semibold">{s.store_name}</span><span className="num">{inr(s.t)}</span></div><div className="mt-1 h-2 rounded-full bg-soft"><div className="h-full rounded-full bg-link" style={{ width: `${(s.t / max) * 100}%` }} /></div></li>)}</ul><p className="num mt-5 border-t border-line pt-4 text-mute">{num(x.users)} accounts, {num(x.sellers)} stores, {num(x.products)} live products</p></section></div>
+    <h2 className="mt-8 mb-3 text-xl">Latest orders</h2><Table head={['Order', 'Buyer', 'Total', 'When', 'Status']}>{recent.map((o) => <tr key={o.number}><td><Link className="link" href={`/orders/${o.number}`}>{o.number}</Link></td><td>{o.name}</td><td className="num font-semibold">{inr(o.total)}</td><td>{ago(o.paid_at ?? o.created_at)}</td><td><Status s={o.status} /></td></tr>)}</Table></>
+}

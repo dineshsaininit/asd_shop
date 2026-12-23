@@ -1,0 +1,11 @@
+import Link from 'next/link'
+import { saveStore } from '@/actions/seller'
+import { Form, Submit } from '@/components/client'
+import { Field, Head } from '@/components/ui'
+import { needSeller } from '@/lib/auth'
+import { one } from '@/lib/db'
+import { day } from '@/lib/format'
+export default async function Page() {
+  const u = await needSeller(), s = (await one('select * from sellers where id=$1', [u.sellerId]))!
+  return <><Head title="Store settings" sub={s.fee_paid_at && `Registration fee paid on ${day(s.fee_paid_at)}`}>{s.status === 'approved' && <Link className="btn-line" href={`/store/${s.slug}`}>View store</Link>}</Head><div className="card max-w-3xl p-6"><Form action={saveStore} className="grid gap-4 sm:grid-cols-2"><Field label="Store name"><input name="store_name" className="field" required defaultValue={s.store_name} /></Field><Field label="Support email"><input name="support_email" type="email" className="field" required defaultValue={s.support_email} /></Field><Field label="Tagline" className="sm:col-span-2"><input name="tagline" className="field" defaultValue={s.tagline} /></Field><Field label="About" className="sm:col-span-2"><textarea name="about" className="field" defaultValue={s.about} /></Field><Field label="Website"><input name="website" type="url" className="field" defaultValue={s.website} /></Field><Field label="Store colour"><input name="hue" type="range" min="0" max="360" defaultValue={s.hue} className="mt-3 h-3 w-full appearance-none rounded-full" style={{ background: 'linear-gradient(90deg,hsl(0 60% 35%),hsl(60 60% 35%),hsl(120 60% 35%),hsl(180 60% 35%),hsl(240 60% 35%),hsl(300 60% 35%),hsl(360 60% 35%))' }} /></Field><p className="border-t border-line pt-5 text-mute sm:col-span-2">Changing anything below sends your store back for a quick review.</p><Field label="Legal name"><input name="legal_name" className="field" required defaultValue={s.legal_name} /></Field><Field label="PAN"><input name="pan" className="field uppercase" required defaultValue={s.pan} /></Field><Field label="GSTIN"><input name="gstin" className="field uppercase" defaultValue={s.gstin} /></Field><div className="sm:col-span-2"><Submit>Save store</Submit></div></Form></div></>
+}

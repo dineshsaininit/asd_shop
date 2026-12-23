@@ -1,0 +1,11 @@
+node_modules
+.next
+.env
+.env.*
+!.env.example
+storage
+next-env.d.ts
+*.tsbuildinfo
+*.log
+CREDENTIALS.local.md
+.claude

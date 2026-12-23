@@ -1,0 +1,23 @@
+# Render Blueprint: New > Blueprint > pick this repo, then fill in the values marked "sync: false".
+services:
+  - type: web
+    name: asd-shop
+    runtime: node
+    region: singapore # same region as the Neon database
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run db:migrate && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_SECRET
+        sync: false # copy from your local .env.local so saved bank details stay readable
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
