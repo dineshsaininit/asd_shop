@@ -29,7 +29,7 @@ export function PayForm({ start, label, children, what, className }: { start: (f
       const R = await load()
       const r = new R({
         key: d.pay.key, order_id: d.pay.rzpOrderId, amount: d.pay.amount, currency: 'INR', name: 'ASD Shop', description: what,
-        prefill: { name: d.name, email: d.email, contact: d.phone }, theme: { color: '#47092f' },
+        prefill: { name: d.name, email: d.email, contact: d.phone.replace(/\D/g, '').replace(/^(?:91|0)?(\d{10})$/, '+91$1') }, theme: { color: '#47092f' },
         handler: (x: never) => go(() => confirmRazorpay(x), (res) => { if (res.error) later(d) }),
         modal: { ondismiss: () => { toast('Payment not completed. You can try again any time.', true); later(d) } },
       })
