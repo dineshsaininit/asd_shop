@@ -7,7 +7,7 @@ services:
     plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm run db:migrate && npm start
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ping # no database call, so Neon can still sleep
     envVars:
       - key: NODE_VERSION
         value: "22"

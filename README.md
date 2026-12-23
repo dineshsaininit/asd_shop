@@ -49,6 +49,7 @@ A platform coupon is paid for by the platform; a seller coupon comes out of that
 
 ## Good to know
 
+- On Render the app calls its own `/api/ping` every 10 minutes so the free plan does not put it to sleep.
 - Images and builds are stored in Postgres, so nothing is lost when Render restarts. Builds can be up to 20 MB; use a download link for larger ones.
 - Sellers can check licences from inside their software. See `/help/licence-api`.
 - Without SMTP settings no email is sent. An admin can still create a password reset link under **Developer > Users**.
