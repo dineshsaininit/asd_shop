@@ -1,9 +1,9 @@
-/** Every product is drawn as a microchip. Sellers choose the finish and the die pattern; no stock images needed. */
+/** Every product is drawn as an app window. Sellers choose the colour and the screen art; no stock images needed. */
 export const PALETTES = [
-  { n: 'Emerald', bg: '#0b8a55', a: '#b6ffd9', b: '#056038', ink: '#ffffff' }, { n: 'Graphite', bg: '#1d2726', a: '#2ee58f', b: '#3b4c49', ink: '#ffffff' },
-  { n: 'Mint', bg: '#b9f0d3', a: '#067a49', b: '#ffffff', ink: '#04301f' }, { n: 'Cyan', bg: '#0a7f97', a: '#a5f3ff', b: '#065668', ink: '#ffffff' },
+  { n: 'Royal', bg: '#3350e8', a: '#ffd0b8', b: '#2137b0', ink: '#ffffff' }, { n: 'Graphite', bg: '#1b2038', a: '#ff8b5e', b: '#3a4268', ink: '#ffffff' },
+  { n: 'Sky', bg: '#c8d5ff', a: '#2b45c9', b: '#ffffff', ink: '#0d1a55' }, { n: 'Cyan', bg: '#0a7f97', a: '#a5f3ff', b: '#065668', ink: '#ffffff' },
   { n: 'Volt', bg: '#c9f23c', a: '#1e4a0a', b: '#f3ffc9', ink: '#152d05' }, { n: 'Navy', bg: '#14346b', a: '#6fd0ff', b: '#0b204a', ink: '#ffffff' },
-  { n: 'Copper', bg: '#b4571f', a: '#ffe0b8', b: '#7b360d', ink: '#ffffff' }, { n: 'Silver', bg: '#dbe4e1', a: '#0b7a4b', b: '#ffffff', ink: '#13302a' },
+  { n: 'Copper', bg: '#b4571f', a: '#ffe0b8', b: '#7b360d', ink: '#ffffff' }, { n: 'Silver', bg: '#dbe4e1', a: '#3350e8', b: '#ffffff', ink: '#13302a' },
   { n: 'Forest', bg: '#0b3d2a', a: '#ffd25e', b: '#1a6a4a', ink: '#ffffff' }, { n: 'Coral', bg: '#e4573d', a: '#fff0c9', b: '#a5321c', ink: '#ffffff' },
   { n: 'Teal', bg: '#0c6b62', a: '#7dfbe0', b: '#064a44', ink: '#ffffff' }, { n: 'Violet', bg: '#4c3aa8', a: '#c6f5ff', b: '#32247a', ink: '#ffffff' },
 ]
@@ -27,15 +27,16 @@ export const PATTERNS = Object.keys(ART)
 export function Chip({ name, maker, palette, pattern, w = 150, flat, className = '' }: { name: string; maker?: string; palette: number; pattern: string; w?: number | string; flat?: boolean; className?: string }) {
   const p = PALETTES[palette % PALETTES.length], long = Math.max(...name.split(/\s+/).map((x) => x.length), 5), size = typeof w === 'number' ? `${w}px` : w
   return (
-    <div className={`chip ${flat ? 'chip-flat' : ''} ${className}`} style={{ '--w': size, '--c': p.bg, '--e': `color-mix(in oklab, ${p.bg} 55%, #020a07)`, color: p.ink } as React.CSSProperties} aria-hidden>
+    <div className={`chip ${flat ? 'chip-flat' : ''} ${className}`} style={{ '--w': size, '--c': p.bg, '--a': p.a, '--e': `color-mix(in oklab, ${p.bg} 55%, #050818)`, color: p.ink } as React.CSSProperties} aria-hidden>
       <div className="in">
-        <i className="pins-x" /><i className="pins-y" />
-        <i className="slab" style={{ '--z': 0 } as React.CSSProperties} /><i className="slab" style={{ '--z': 1 } as React.CSSProperties} /><i className="slab" style={{ '--z': 2 } as React.CSSProperties} />
+        <i className="back" />
+        <i className="slab" style={{ '--z': 0 } as React.CSSProperties} /><i className="slab" style={{ '--z': 1 } as React.CSSProperties} />
         <div className="top">
-          <i className="notch" />
+          <div className="bar"><i /><i /><i /></div>
           <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet" className="die">{(ART[pattern] ?? ART.circuit)(p.a, p.b)}</svg>
           <div className="name" style={{ fontSize: `calc(var(--w) * ${Math.min(0.128, 1.02 / long).toFixed(3)})` }}>{name}</div>
           <div className="maker">{maker ?? ''}</div>
+          <i className="sheen" />
         </div>
       </div>
     </div>

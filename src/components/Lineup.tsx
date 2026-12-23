@@ -43,7 +43,7 @@ export function Lineup({ items }: { items: P[] }) {
       <div className="mt-6 flex justify-center gap-0.5 md:hidden">{items.map((x, i) => <button key={x.slug} type="button" aria-label={`Show ${x.name}`} aria-current={i === at || undefined} onClick={() => { set(i); setHold(true) }} className="grid h-7 place-items-center px-1"><span className={`block h-1.5 rounded-full transition-all ${i === at ? 'w-7 bg-brand' : 'w-1.5 bg-white/35'}`} /></button>)}</div>
       <div key={p.slug} className="pop mt-3 flex md:mt-7 min-h-20 flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <div className="min-w-0"><p className="text-xl font-bold">{p.name} <span className="font-medium text-white/65">by {p.store_name}</span></p><p className="text-white/80">{p.tagline}</p></div>
-        <Link href={`/p/${p.slug}`} className="btn bg-white/12 text-white hover:bg-white/20 max-md:w-full max-md:bg-brand max-md:text-[#04231a]"><span className="num">{p.price ? inr(p.price) : 'Free'}</span>{off(p.price, p.mrp) > 0 && <span className="text-brand max-md:text-[#04231a]">{off(p.price, p.mrp)}% off</span>}<ArrowRight size={18} /></Link>
+        <Link href={`/p/${p.slug}`} className="btn bg-white/12 text-white hover:bg-white/20 max-md:w-full max-md:bg-brand max-md:text-[#0a1033]"><span className="num">{p.price ? inr(p.price) : 'Free'}</span>{off(p.price, p.mrp) > 0 && <span className="text-brand max-md:text-[#0a1033]">{off(p.price, p.mrp)}% off</span>}<ArrowRight size={18} /></Link>
       </div>
     </div>
   )

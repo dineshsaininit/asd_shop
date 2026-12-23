@@ -156,7 +156,7 @@ export async function saveSettings(fd: FormData) {
   return run(async () => {
     const a = await needAdmin(), pct = (k: string, l: string) => { const n = Number(str(fd, k, { min: 1, label: l })); if (!(n >= 0 && n <= 100)) throw new Oops(`${l} must be 0 to 100.`); return Math.round(n * 100) }
     const v: Record<string, string | number> = {
-      seller_fee: rupees(fd.get('seller_fee'), 'Registration fee'), commission_bps: pct('commission', 'Commission'), gst_bps: pct('gst', 'GST'), refund_days: int(fd.get('refund_days'), 0, 90, 'Refund window'),
+      seller_fee: rupees(fd.get('seller_fee'), 'Registration fee'), commission_bps: pct('commission', 'Commission'), advance_bps: pct('advance', 'Advance'), gst_bps: pct('gst', 'GST'), refund_days: int(fd.get('refund_days'), 0, 90, 'Refund window'),
       min_payout: rupees(fd.get('min_payout'), 'Smallest payout', 1), announcement: str(fd, 'announcement', { max: 160, label: 'Announcement' }), support_email: str(fd, 'support_email', { min: 5, label: 'Support email', re: EMAIL }),
       auto_approve: fd.get('auto_approve') === 'on' ? '1' : '0', sales_paused: fd.get('sales_paused') === 'on' ? '1' : '0',
     }

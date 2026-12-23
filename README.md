@@ -10,6 +10,16 @@ A marketplace for software with three portals in one app.
 
 Built with Next.js, Postgres (Neon) and Razorpay.
 
+## How an order works
+
+1. The buyer opens a product, describes what they need, attaches files and pays a 10% advance.
+2. The seller accepts it with a delivery date, or declines and the advance is refunded.
+3. Both sides talk in the order chat. Files up to 10 MB and links are supported.
+4. The seller delivers a file (up to 20 MB), a private link or access details. The buyer sees the message and preview, not the product.
+5. The buyer asks for changes or pays the balance, which unlocks everything. The seller earns the total less commission.
+
+The advance (10%) and commission (1.5%) are set in Developer portal > Settings. Sellers can also mark a product "Ready-made", which is paid in full and delivered at once.
+
 ## Run it on your computer
 
 Needs Node 22.9 or newer.

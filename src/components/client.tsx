@@ -22,7 +22,7 @@ export function Toaster({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={push}>
       {children}
       <div className="noprint pointer-events-none fixed inset-x-0 bottom-36 z-[90] flex flex-col items-center gap-2 px-4 md:bottom-6" role="status" aria-live="polite">
-        {list.map((t) => <div key={t.id} className={`pop pointer-events-auto max-w-md rounded-xl px-4 py-3 font-medium shadow-lift ${t.bad ? 'bg-badsoft text-bad border border-bad/30' : 'bg-[#04231a] text-white border border-white/15'}`}>{t.msg}</div>)}
+        {list.map((t) => <div key={t.id} className={`pop pointer-events-auto max-w-md rounded-xl px-4 py-3 font-medium shadow-lift ${t.bad ? 'bg-badsoft text-bad border border-bad/30' : 'bg-[#0a1033] text-white border border-white/15'}`}>{t.msg}</div>)}
       </div>
     </Ctx.Provider>
   )
@@ -62,7 +62,7 @@ export function Pop({ label, title, className = 'btn-line', children }: { label:
   return (
     <>
       <button type="button" className={className} onClick={() => ref.current?.showModal()}>{label}</button>
-      <dialog ref={ref} aria-label={title} onClick={(e) => e.target === ref.current && ref.current?.close()} className="m-auto w-[min(520px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-left text-ink shadow-lift backdrop:bg-[#03140e]/60 open:pop">
+      <dialog ref={ref} aria-label={title} onClick={(e) => e.target === ref.current && ref.current?.close()} className="m-auto w-[min(520px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-left text-ink shadow-lift backdrop:bg-[#070b22]/60 open:pop">
         <div className="p-6 whitespace-normal">
           <div className="mb-4 flex items-start justify-between gap-4"><h2 className="text-xl">{title}</h2><button type="button" aria-label="Close" className="-m-2 rounded-lg p-2 hover:bg-soft" onClick={() => ref.current?.close()}><X size={20} /></button></div>
           {children}
@@ -127,11 +127,11 @@ export function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
   const go = (to: string) => { setOpen(false); input.current?.blur(); router.push(to) }
   return (
     <form role="search" className="relative w-full" onSubmit={(e) => { e.preventDefault(); go(at >= 0 && list[at] ? `/p/${list[at].slug}` : `/search?q=${encodeURIComponent(v.trim())}`) }}>
-      <div className="flex h-12 items-center rounded-xl bg-white text-[#04231a] ring-brand focus-within:ring-3">
-        <Search size={20} className="ml-4 shrink-0 text-[#4f6b60]" />
-        <input ref={input} autoFocus={autoFocus} value={v} onChange={(e) => { set(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 160)} placeholder="Search billing, ERP, design tools…" aria-label="Search software" autoComplete="off" className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-[#4f6b60]"
+      <div className="flex h-12 items-center rounded-xl bg-white text-[#0a1033] ring-brand focus-within:ring-3">
+        <Search size={20} className="ml-4 shrink-0 text-[#59618a]" />
+        <input ref={input} autoFocus={autoFocus} value={v} onChange={(e) => { set(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 160)} placeholder="Search billing, ERP, design tools…" aria-label="Search software" autoComplete="off" className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-[#59618a]"
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setAt((a) => Math.min(a + 1, list.length - 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setAt((a) => Math.max(a - 1, -1)) } if (e.key === 'Escape') setOpen(false) }} />
-        <button className="m-1.5 h-9 rounded-lg bg-brand px-4 font-semibold text-[#04231a] hover:brightness-105 max-sm:hidden">Search</button>
+        <button className="m-1.5 h-9 rounded-lg bg-brand px-4 font-semibold text-[#0a1033] hover:brightness-105 max-sm:hidden">Search</button>
       </div>
       {open && list.length > 0 && (
         <ul className="pop absolute inset-x-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-xl border border-line bg-card py-1 text-ink shadow-lift">

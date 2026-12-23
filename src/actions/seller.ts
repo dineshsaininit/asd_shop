@@ -113,6 +113,7 @@ export async function saveProduct(productId: number | null, fd: FormData) {
         pid = (await d.query(`insert into products (seller_id,slug,category_id,name,tagline,description,features,platforms,requirements,delivery,key_mode,access_url,version,demo_url,docs_url,palette,pattern,images,deal_pct,deal_ends_at,status,published_at)
           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,case when $21='live' then now() end) returning id`, [u.sellerId, taken ? `${base}-${Date.now().toString(36)}` : base, ...vals, status])).rows[0].id
       }
+      await d.query('update products set custom=$2 where id=$1', [pid, fd.get('custom') !== '0'])
       await d.query('update plans set active=false where product_id=$1', [pid])
       for (const [i, p] of plans.entries()) {
         const a = [pid, p.nm, p.price, p.mrp, p.term, p.seats, p.perks, i]

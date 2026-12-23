@@ -11,7 +11,7 @@ const db = () => pool() as unknown as Db
 
 export async function addToCart(planId: number, buyNow = false) {
   return run(async () => {
-    const pl = await one("select pl.id, p.name, s.user_id from plans pl join products p on p.id=pl.product_id join sellers s on s.id=p.seller_id where pl.id=$1 and pl.active and p.status='live' and s.status='approved'", [int(planId)])
+    const pl = await one("select pl.id, p.name, s.user_id from plans pl join products p on p.id=pl.product_id join sellers s on s.id=p.seller_id where pl.id=$1 and pl.active and not p.custom and p.status='live' and s.status='approved'", [int(planId)])
     if (!pl) throw new Oops('This plan is no longer available.')
     if (pl.user_id === (await getUser())?.id) throw new Oops("This is your own product, so you can't buy it.")
     const owner = await cartOwner(true)
@@ -78,7 +78,7 @@ export async function payFee() {
     return { data: { number: null, pay: await sellerFeePayment(u.id), name: u.name, email: u.email, phone: u.phone ?? '' } }
   })
 }
-const landing = (r: { purpose: string; number?: string }) => (r.purpose === 'order' ? `/orders/${r.number}?new=1` : '/seller?welcome=1')
+const landing = (r: { purpose: string; number?: string }) => (r.number ? `/orders/${r.number}?new=1` : '/seller?welcome=1')
 
 /** Called by the browser after Razorpay Checkout succeeds. The signature proves it came from Razorpay. */
 export async function confirmRazorpay(r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) {

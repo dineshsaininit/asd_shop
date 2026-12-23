@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { cookies } from 'next/headers'
-import { ArrowRight, KeyRound, ReceiptIndianRupee, RotateCcw, ShieldCheck } from 'lucide-react'
-import { Board, Socket } from '@/components/Board'
-import { Chip, PALETTES } from '@/components/Chip'
+import { ArrowRight, MessagesSquare, ReceiptIndianRupee, RotateCcw, ShieldCheck } from 'lucide-react'
+import { Studio, Slot } from '@/components/Studio'
+import { Chip } from '@/components/Chip'
 import { CopyBtn } from '@/components/client'
 import { Lineup } from '@/components/Lineup'
 import { Card, ICONS, Price, Rating } from '@/components/ui'
@@ -12,6 +12,7 @@ import { q, type Row } from '@/lib/db'
 import { inr, num } from '@/lib/format'
 import { categories, settings } from '@/lib/settings'
 
+const TINTS = [['#3350e8', '#fff'], ['#101a4d', '#fff'], ['#ff8b5e', '#0a1033'], ['#c8d5ff', '#0d1a55'], ['#6a3fc4', '#fff'], ['#ffd0b8', '#0a1033']]
 const Section = ({ title, sub, href, children }: { title: string; sub?: string; href?: string; children: React.ReactNode }) => (
   <section className="wrap mt-12 sm:mt-16"><div className="mb-4 flex sm:mb-6 items-end justify-between gap-4"><div><h2 className="text-[26px] sm:text-3xl">{title}</h2>{sub && <p className="mt-1 text-mute">{sub}</p>}</div>{href && <Link href={href} className="link flex shrink-0 items-center gap-1">See all <ArrowRight size={16} /></Link>}</div>{children}</section>
 )
@@ -32,26 +33,26 @@ export default async function Home() {
       <section className="hero relative isolate overflow-hidden">
         <div className="wrap pt-8 pb-9 sm:pt-12 lg:pt-16">
           <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.08fr] lg:gap-14">
-            <div><h1 className="text-[clamp(2.7rem,6.1vw,5.2rem)] leading-[0.94] font-extrabold" style={{ fontStretch: '125%' }}>Plug in<br />better <span className="text-brand">software.</span></h1>
-              <p className="mt-5 max-w-md text-lg text-white/85">ERP, billing, trading and design tools from independent makers. Pay once and get your licence key in seconds.</p>
-              <div className="mt-7 flex flex-wrap gap-3"><Link href="/search" className="btn-brand min-h-13 px-7 text-lg">Browse software</Link><Link href="/sell" className="btn min-h-13 border border-white/30 px-7 text-lg hover:bg-white/10">Sell yours</Link></div></div>
-            <div className="tilt max-lg:-mx-1"><Board cats={cats.map((c) => ({ slug: c.slug, name: c.name, icon: c.icon }))} /></div>
+            <div><h1 className="text-[clamp(2.7rem,6.1vw,5.2rem)] leading-[0.94] font-extrabold" style={{ fontStretch: '125%' }}>{['Describe it.', 'Get it built.'].map((x, i) => <span key={x} className="rise block" style={{ '--i': i, color: i ? 'var(--brand)' : undefined } as React.CSSProperties}>{x}</span>)}</h1>
+              <p className="rise mt-5 max-w-md text-lg text-white/85" style={{ '--i': 2 } as React.CSSProperties}>Tell an independent maker what your business needs. Pay {cfg.advanceBps / 100}% to start and the rest when it is ready.</p>
+              <div className="rise mt-7 flex flex-wrap gap-3" style={{ '--i': 3 } as React.CSSProperties}><Link href="/search" className="btn-brand min-h-13 px-7 text-lg">Browse software</Link><Link href="/sell" className="btn min-h-13 border border-white/30 px-7 text-lg hover:bg-white/10">Sell yours</Link></div></div>
+            <Studio />
           </div>
           {slim.length > 0 && <Lineup items={slim} />}
         </div>
       </section>
 
       <section className="wrap mt-7 sm:mt-8"><div className="flex gap-3 overflow-x-auto max-lg:-mx-4 max-lg:px-4 max-lg:pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-9">
-        {cats.map((c, k) => { const I = ICONS[c.icon] ?? ICONS.box; return <Link key={c.id} href={`/search?category=${c.slug}`} className="group flex w-[84px] shrink-0 flex-col items-center gap-2 text-center lg:w-auto"><span className="grid size-[72px] place-items-center rounded-[22px] transition group-hover:-translate-y-1 group-hover:shadow-lift lg:size-20" style={{ background: PALETTES[k % 12].bg, color: PALETTES[k % 12].ink }}><I size={30} strokeWidth={1.8} /></span><span className="text-[14px] leading-tight font-semibold sm:text-[15px]">{c.name}</span>{rows.top.length > 0 && <span className="num text-sm text-mute max-lg:hidden">{num(counts.find((x) => x.id === c.id)?.n ?? 0)}</span>}</Link> })}
+        {cats.map((c, k) => { const I = ICONS[c.icon] ?? ICONS.box; return <Link key={c.id} href={`/search?category=${c.slug}`} className="group flex w-[84px] shrink-0 flex-col items-center gap-2 text-center lg:w-auto"><span className="grid size-[72px] place-items-center rounded-[22px] transition group-hover:-translate-y-1 group-hover:shadow-lift lg:size-20" style={{ background: TINTS[k % TINTS.length][0], color: TINTS[k % TINTS.length][1] }}><I size={30} strokeWidth={1.8} /></span><span className="text-[14px] leading-tight font-semibold sm:text-[15px]">{c.name}</span>{rows.top.length > 0 && <span className="num text-sm text-mute max-lg:hidden">{num(counts.find((x) => x.id === c.id)?.n ?? 0)}</span>}</Link> })}
       </div></section>
 
-      {!rows.top.length && <Section title="The first slots are open" sub="Be one of the makers ASD Shop launches with"><div className="hero grid grid-cols-2 gap-5 rounded-3xl p-5 sm:p-8 lg:grid-cols-4 lg:gap-8">{['Your billing app', 'Your school ERP', 'Your design tool', 'Your next idea'].map((t) => <Link key={t} href="/sell"><Socket label={t} /></Link>)}</div></Section>}
-      {!rows.top.length && <Section title="How it works"><ol className="grid gap-4 md:grid-cols-3">{([['Find it', 'Search by what you need done, then compare up to four tools side by side.', 'radar', 0], ['Pay safely', 'UPI, cards and net banking through Razorpay, with a GST invoice every time.', 'signal', 1], ['Use it right away', 'Your licence key and download land in your library the moment you pay.', 'circuit', 2]] as const).map(([t, b, pat, pal], i) => <li key={t} className="pull card flex items-center gap-6 p-6"><Chip name={`Step ${i + 1}`} palette={pal} pattern={pat} w={92} /><div><h3 className="text-xl font-bold">{t}</h3><p className="mt-1 text-mute">{b}</p></div></li>)}</ol></Section>}
+      {!rows.top.length && <Section title="The first slots are open" sub="Be one of the makers ASD Shop launches with"><div className="hero grid grid-cols-2 gap-5 rounded-3xl p-5 sm:p-8 lg:grid-cols-4 lg:gap-8">{['Your billing app', 'Your school ERP', 'Your design tool', 'Your next idea'].map((t) => <Link key={t} href="/sell"><Slot label={t} /></Link>)}</div></Section>}
+      <Section title="How it works"><ol className="grid gap-4 md:grid-cols-3">{([['Describe it', `Pick a product, write what you need and pay a ${cfg.advanceBps / 100}% advance through Razorpay.`, 'code', 1], ['Watch it get built', 'Chat with the maker, share files and see the delivery date.', 'layers', 0], ['Check, pay, unlock', 'Preview the result. Pay the balance and your files open.', 'signal', 11]] as const).map(([t, b, pat, pal], i) => <li key={t} className="pull card flex items-center gap-6 p-6"><Chip name={`Step ${i + 1}`} palette={pal} pattern={pat} w={92} /><div><h3 className="text-xl font-bold">{t}</h3><p className="mt-1 text-mute">{b}</p></div></li>)}</ol></Section>
 
       {rows.deals.length > 0 && <Section title="Deals ending soon" sub="Prices go back up when the clock runs out" href="/search?deals=1">{rail(rows.deals)}</Section>}
 
       {coupons.length > 0 && <section className="mt-12 flex snap-x gap-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-auto md:mt-14 md:w-full md:max-w-[1320px] md:px-6 md:grid md:grid-cols-3">{coupons.map((c, i) => (
-        <div key={c.code} className="ticket flex w-[84vw] shrink-0 snap-center items-center md:w-auto justify-between gap-4 px-8 py-6" style={{ background: ['#22d67f', '#c9f23c', '#a5ecf7'][i], color: '#04231a' }}>
+        <div key={c.code} className="ticket flex w-[84vw] shrink-0 snap-center items-center md:w-auto justify-between gap-4 px-8 py-6" style={{ background: ['#ff8b5e', '#c9f23c', '#bcd0ff'][i], color: '#0a1033' }}>
           <div><p className="text-2xl font-extrabold" style={{ fontStretch: '118%' }}>{c.kind === 'percent' ? `${c.value}% off` : `${inr(c.value)} off`}</p><p className="text-[15px]">{c.min_total ? `On orders over ${inr(c.min_total)}` : 'On any order'}{c.max_discount ? `, up to ${inr(c.max_discount)}` : ''}</p></div>
           <div className="text-ink"><CopyBtn text={c.code} label={c.code} /></div>
         </div>))}</section>}
@@ -70,12 +71,12 @@ export default async function Home() {
       {seen.length > 0 && <Section title="Recently viewed">{rail(seen)}</Section>}
 
       <section className="wrap mt-16"><div className="grid overflow-hidden hero rounded-3xl lg:grid-cols-[1.3fr_1fr]">
-        <div className="p-8 sm:p-12"><h2 className="max-w-lg text-4xl sm:text-5xl">You built it. Plug it in.</h2><p className="mt-4 max-w-md text-lg text-white/85">Licence keys, GST invoices, downloads and Razorpay payments are handled for you. {cfg.sellerFee > 0 && `One registration fee of ${inr(cfg.sellerFee)}, never again.`}</p><Link href="/sell" className="btn-brand mt-7">Open your store <ArrowRight size={18} /></Link></div>
+        <div className="p-8 sm:p-12"><h2 className="max-w-lg text-4xl sm:text-5xl">You can build it. Sell it.</h2><p className="mt-4 max-w-md text-lg text-white/85">Orders, advances, buyer chat, GST invoices and Razorpay payments are handled for you. {cfg.sellerFee > 0 && `One registration fee of ${inr(cfg.sellerFee)}, never again.`}</p><Link href="/sell" className="btn-brand mt-7">Open your store <ArrowRight size={18} /></Link></div>
         <div className="flex items-center justify-center gap-10 px-6 py-10 max-lg:hidden"><Chip name="Your app here" maker="Your name" palette={11} pattern="radar" w={170} /><Chip name="Version two" maker="Your name" palette={6} pattern="circuit" w={116} /></div>
       </div></section>
 
       <section className="wrap mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-        {([[KeyRound, 'Instant delivery', 'Keys and downloads appear in your library as soon as you pay.'], [ReceiptIndianRupee, 'GST invoice', 'Add your GSTIN at checkout and print the invoice any time.'], [RotateCcw, `${cfg.refundDays}-day refunds`, 'If it does not work for you, ask for your money back.'], [ShieldCheck, 'Safe payments', 'UPI, cards and net banking through Razorpay.']] as const).map(([I, t, b]) => <div key={t} className="flex gap-4"><I className="mt-1 shrink-0 text-link" size={26} strokeWidth={1.7} /><div><h3 className="text-lg font-semibold">{t}</h3><p className="text-[15px] text-mute">{b}</p></div></div>)}
+        {([[MessagesSquare, 'Talk to the maker', 'Every order has its own chat for questions, files and links.'], [ReceiptIndianRupee, 'GST invoice', 'Add your GSTIN at checkout and print the invoice any time.'], [RotateCcw, `${cfg.refundDays}-day refunds`, 'If it does not work for you, ask for your money back.'], [ShieldCheck, 'Safe payments', 'UPI, cards and net banking through Razorpay.']] as const).map(([I, t, b]) => <div key={t} className="flex gap-4"><I className="mt-1 shrink-0 text-link" size={26} strokeWidth={1.7} /><div><h3 className="text-lg font-semibold">{t}</h3><p className="text-[15px] text-mute">{b}</p></div></div>)}
       </section>
     </>
   )

@@ -29,7 +29,7 @@ export function PayForm({ start, label, children, what, className }: { start: (f
       const R = await load()
       const r = new R({
         key: d.pay.key, order_id: d.pay.rzpOrderId, amount: d.pay.amount, currency: 'INR', name: 'ASD Shop', description: what,
-        prefill: { name: d.name, email: d.email, contact: d.phone.replace(/\D/g, '').replace(/^(?:91|0)?(\d{10})$/, '+91$1') }, theme: { color: '#053b2a' },
+        prefill: { name: d.name, email: d.email, contact: d.phone.replace(/\D/g, '').replace(/^(?:91|0)?(\d{10})$/, '+91$1') }, theme: { color: '#101a4d' },
         handler: (x: never) => go(() => confirmRazorpay(x), (res) => { if (res.error) later(d) }),
         modal: { ondismiss: () => { toast('Payment not completed. You can try again any time.', true); later(d) } },
       })
@@ -44,7 +44,7 @@ export function PayForm({ start, label, children, what, className }: { start: (f
           <button className="btn-brand min-h-13 w-full text-lg">{busy || open ? <Loader2 size={20} className="animate-spin" /> : <Lock size={18} />}{label}</button>
         </fieldset>
       </form>
-      <dialog ref={dlg} aria-label="Practice payment" onCancel={() => demo && later(demo)} className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-ink shadow-lift backdrop:bg-[#03140e]/70">
+      <dialog ref={dlg} aria-label="Practice payment" onCancel={() => demo && later(demo)} className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-ink shadow-lift backdrop:bg-[#070b22]/70">
         {demo && <div>
           <div className="bg-warnsoft px-6 py-3 font-semibold text-warn">Practice mode: no real money moves</div>
           <div className="p-6">

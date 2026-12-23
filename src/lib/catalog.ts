@@ -6,7 +6,7 @@ export const EFF = `(case when p.deal_ends_at > now() and p.deal_pct > 0 then (r
 export const LIVE = `p.status = 'live' and s.status = 'approved'`
 const SOLD_OUT = `(p.key_mode = 'pool' and not exists (select 1 from license_pool k where k.product_id = p.id and k.license_id is null))`
 
-const CARD = `select p.id, p.slug, p.name, p.tagline, p.palette, p.pattern, p.images[1] image, p.rating_avg, p.rating_count, p.sold, p.platforms, p.delivery,
+const CARD = `select p.id, p.slug, p.name, p.tagline, p.palette, p.pattern, p.images[1] image, p.rating_avg, p.rating_count, p.sold, p.platforms, p.delivery, p.custom,
   case when p.deal_ends_at > now() and p.deal_pct > 0 then p.deal_ends_at end deal_ends_at,
   s.store_name, s.slug seller_slug, c.name category, c.slug category_slug, x.plan_id, x.price, x.mrp, x.term_days, x.plan_count, ${SOLD_OUT} sold_out
   from products p join sellers s on s.id = p.seller_id join categories c on c.id = p.category_id

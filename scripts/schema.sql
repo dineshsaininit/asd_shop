@@ -136,7 +136,7 @@ create table if not exists audit (id serial primary key, actor_id int references
 create table if not exists webhook_events (id text primary key, type text not null, created_at timestamptz not null default now());
 
 insert into settings (key, value) values
-  ('seller_fee','99900'), ('commission_bps','1000'), ('gst_bps','1800'), ('refund_days','7'), ('min_payout','50000'),
+  ('seller_fee','99900'), ('commission_bps','150'), ('gst_bps','1800'), ('refund_days','7'), ('min_payout','50000'),
   ('auto_approve','0'), ('announcement',''), ('support_email','support@asdshop.example'), ('sales_paused','0')
 on conflict do nothing;
 insert into categories (slug, name, blurb, icon, hue, sort) values
@@ -155,3 +155,40 @@ create extension if not exists pg_trgm;
 -- Two makers may use the same key text, so keys are unique per product, not across the shop.
 alter table licenses drop constraint if exists licenses_key_key;
 create unique index if not exists licenses_product_key on licenses (product_id, key);
+
+-- Made-to-order: the buyer describes the job and pays an advance, the maker delivers, the balance unlocks it.
+alter table products add column if not exists custom boolean not null default true;
+insert into settings (key, value) values ('advance_bps','1000') on conflict do nothing;
+alter table orders drop constraint if exists orders_status_check;
+alter table orders add constraint orders_status_check check (status in ('created','paid','failed','refunded','partial_refund','cancelled'));
+alter table payments drop constraint if exists payments_purpose_check;
+alter table payments add constraint payments_purpose_check check (purpose in ('order','seller_fee','advance','balance'));
+alter table files add column if not exists user_id int references users on delete cascade;
+alter table files drop constraint if exists files_kind_check;
+alter table files add constraint files_kind_check check (kind in ('image','build','chat'));
+create table if not exists projects (
+  order_id int primary key references orders on delete cascade, seller_id int not null references sellers, brief text not null, need_by date, due_on date,
+  stage text not null default 'advance_due' check (stage in ('advance_due','new','building','delivered','done','cancelled')),
+  advance int not null, balance int not null, cancel_reason text,
+  refund text not null default 'none' check (refund in ('none','due','sent','kept')), refund_id text,
+  created_at timestamptz not null default now(), advance_paid_at timestamptz, updated_at timestamptz not null default now()
+);
+create index if not exists projects_seller on projects (seller_id, stage);
+create table if not exists deliveries (
+  id serial primary key, order_id int not null references orders on delete cascade, note text not null, preview_url text,
+  file_id text references files on delete set null, url text, details text, created_at timestamptz not null default now()
+);
+create index if not exists deliveries_order on deliveries (order_id);
+create table if not exists chats (
+  id serial primary key, user_id int not null references users on delete cascade, seller_id int not null references sellers on delete cascade,
+  product_id int not null references products on delete cascade, order_id int unique references orders on delete cascade,
+  user_seen timestamptz not null default now(), seller_seen timestamptz not null default 'epoch', last_at timestamptz not null default now()
+);
+create unique index if not exists chats_ask on chats (user_id, product_id) where order_id is null;
+create index if not exists chats_seller on chats (seller_id);
+create table if not exists messages (
+  id serial primary key, chat_id int not null references chats on delete cascade, user_id int not null references users on delete cascade,
+  body text not null default '', file_id text references files on delete set null, created_at timestamptz not null default now()
+);
+create index if not exists messages_chat on messages (chat_id, id);
+create index if not exists messages_file on messages (file_id) where file_id is not null;

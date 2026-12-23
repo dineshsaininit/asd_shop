@@ -4,6 +4,7 @@ import { askRefund, payAgain } from '@/actions/shop'
 import { Chip } from '@/components/Chip'
 import { CloseOnDone, CopyBtn, Pop, Submit } from '@/components/client'
 import { PayForm } from '@/components/Pay'
+import { Project } from '@/components/Project'
 import { Totals } from '@/components/Totals'
 import { Status } from '@/components/ui'
 import { needUser } from '@/lib/auth'
@@ -15,6 +16,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const u = await needUser('/orders'), { number } = await params, fresh = (await searchParams).new
   const o = await one('select * from orders where number=$1 and (user_id=$2 or $3)', [number, u.id, u.role === 'admin'])
   if (!o) notFound()
+  if (await one('select 1 x from projects where order_id=$1', [o.id])) return <Project number={o.number} u={u} side={o.user_id === u.id ? 'buyer' : 'admin'} />
   const [items, cfg] = await Promise.all([q('select i.*, p.slug, p.palette, p.pattern, l.key, l.status lstatus from order_items i join products p on p.id=i.product_id left join licenses l on l.order_item_id=i.id where i.order_id=$1 order by i.id', [o.id]), settings()])
   const canRefund = o.paid_at && Date.now() - +new Date(o.paid_at) < cfg.refundDays * 86400_000
   return (

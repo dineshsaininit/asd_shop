@@ -8,7 +8,7 @@ export const metadata = { title: 'Invoice' }
 export default async function Page({ params }: { params: Promise<{ number: string }> }) {
   const u = await needUser('/orders'), o = await one('select * from orders where number=$1 and paid_at is not null and (user_id=$2 or $3)', [(await params).number, u.id, u.role === 'admin'])
   if (!o) notFound()
-  const [items, pay] = await Promise.all([q('select i.*, s.legal_name, s.store_name, s.gstin from order_items i join sellers s on s.id=i.seller_id where order_id=$1 order by i.id', [o.id]), one("select rzp_payment_id from payments where purpose='order' and ref_id=$1 and status='paid'", [o.id])]), b = o.billing
+  const [items, pay] = await Promise.all([q('select i.*, s.legal_name, s.store_name, s.gstin from order_items i join sellers s on s.id=i.seller_id where order_id=$1 order by i.id', [o.id]), one("select string_agg(rzp_payment_id, ', ' order by id) rzp_payment_id from payments where purpose in ('order','advance','balance') and ref_id=$1 and status='paid'", [o.id])]), b = o.billing
   return (
     <div className="wrap max-w-4xl! pt-8"><div className="mb-4 flex justify-end"><PrintBtn /></div>
       <div className="card p-6 sm:p-10"><div className="flex flex-wrap justify-between gap-6"><Logo light={false} /><div className="sm:text-right"><h1 className="text-2xl">Invoice</h1><p className="text-mute">{o.number}<br />{day(o.paid_at)}</p></div></div>
