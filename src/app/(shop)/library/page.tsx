@@ -15,7 +15,7 @@ export default async function Page() {
       (select json_agg(json_build_object('id',a.id,'machine',a.machine,'at',a.last_seen)) from activations a where a.license_id=l.id) devices
     from licenses l join products p on p.id=l.product_id join sellers s on s.id=p.seller_id where l.user_id=$1 and l.status<>'revoked' order by l.id desc`, [u.id])
   return <div className="wrap pt-8"><h1 className="text-3xl">My library</h1><p className="mt-1 mb-6 text-mute">Every licence, download and device in one place.</p>
-    {rows.length ? <div className="grid gap-5 lg:grid-cols-2">{rows.map((l) => <article key={l.id} className="card flex gap-8 p-6 pl-8"><Chip name={l.name} maker={l.store_name} palette={l.palette} pattern={l.pattern} w={92} /><div className="min-w-0 flex-1">
+    {rows.length ? <div className="grid gap-5 lg:grid-cols-2">{rows.map((l) => <article key={l.id} className="card flex gap-5 p-5"><Chip name={l.name} palette={l.palette} pattern={l.pattern} w={56} /><div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center justify-between gap-2"><Link href={`/p/${l.slug}`} className="text-xl font-bold hover:underline">{l.name}</Link>{l.expired ? <span className="pill bg-badsoft text-bad">Expired</span> : <Status s={l.status} />}</div>
       <p className="text-[15px] text-mute">{l.expires_at ? `${l.expired ? 'Ended' : 'Works until'} ${day(l.expires_at)}` : 'Lifetime licence'}, {l.devices?.length ?? 0} of {l.seats} devices used</p>
       {l.key ? <div className="mt-3 flex flex-wrap items-center gap-2"><code className="rounded-lg bg-soft px-3 py-1.5 text-[15px] break-all">{l.key}</code><CopyBtn text={l.key} /></div> : <p className="mt-3 text-warn">The maker is preparing your key.</p>}

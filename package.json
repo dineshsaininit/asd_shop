@@ -14,7 +14,7 @@
     "db:reset": "node --env-file-if-exists=.env.local scripts/reset.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/anek-latin": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",

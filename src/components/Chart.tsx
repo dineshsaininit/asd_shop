@@ -20,7 +20,7 @@ export function Columns({ data, title, money, small }: { data: { day: string; v:
           {[0, 1, 2, 3, 4].map((i) => <g key={i}><line x1={L} x2={W} y1={y(step * i)} y2={y(step * i)} stroke="var(--line)" /><text x={L - 8} y={y(step * i) + 4} textAnchor="end" fontSize="13" fill="var(--mute)">{money ? inrShort(step * i) : num(step * i)}</text></g>)}
           {data.map((d, i) => { const x = L + slot * i + (slot - bw) / 2, h = Math.max(0, H - B - y(d.v)), r = Math.min(4, h); return <g key={d.day} onMouseEnter={() => set(i)}>
             <rect x={L + slot * i} y={T} width={slot} height={H - B - T} fill={at === i ? 'var(--soft)' : 'transparent'} />
-            {h > 0 && <path d={`M${x} ${H - B} v${-(h - r)} q0 ${-r} ${r} ${-r} h${bw - 2 * r} q${r} 0 ${r} ${r} v${h - r}z`} fill="var(--link)" opacity={at === null || at === i ? 1 : 0.5} />}
+            {h > 0 && <path d={`M${x} ${H - B} v${-(h - r)} q0 ${-r} ${r} ${-r} h${bw - 2 * r} q${r} 0 ${r} ${r} v${h - r}z`} fill="var(--brand)" opacity={at === null || at === i ? 1 : 0.5} />}
             {i % 7 === 0 && <text x={x + bw / 2} y={H - 6} textAnchor="middle" fontSize="13" fill="var(--mute)">{lbl(d.day)}</text>}
           </g> })}
         </svg>

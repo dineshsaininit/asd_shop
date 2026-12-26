@@ -22,7 +22,7 @@ export function Toaster({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={push}>
       {children}
       <div className="noprint pointer-events-none fixed inset-x-0 bottom-36 z-[90] flex flex-col items-center gap-2 px-4 md:bottom-6" role="status" aria-live="polite">
-        {list.map((t) => <div key={t.id} className={`pop pointer-events-auto max-w-md rounded-xl px-4 py-3 font-medium shadow-lift ${t.bad ? 'bg-badsoft text-bad border border-bad/30' : 'bg-[#0a1033] text-white border border-white/15'}`}>{t.msg}</div>)}
+        {list.map((t) => <div key={t.id} className={`pop pointer-events-auto max-w-md rounded-xl px-4 py-3 font-medium shadow-lift ${t.bad ? 'bg-badsoft text-bad border border-bad/30' : 'bg-ink text-bg'}`}>{t.msg}</div>)}
       </div>
     </Ctx.Provider>
   )
@@ -62,7 +62,7 @@ export function Pop({ label, title, className = 'btn-line', children }: { label:
   return (
     <>
       <button type="button" className={className} onClick={() => ref.current?.showModal()}>{label}</button>
-      <dialog ref={ref} aria-label={title} onClick={(e) => e.target === ref.current && ref.current?.close()} className="m-auto w-[min(520px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-left text-ink shadow-lift backdrop:bg-[#070b22]/60 open:pop">
+      <dialog ref={ref} aria-label={title} onClick={(e) => e.target === ref.current && ref.current?.close()} className="m-auto w-[min(520px,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-left text-ink shadow-lift backdrop:bg-black/50 open:pop">
         <div className="p-6 whitespace-normal">
           <div className="mb-4 flex items-start justify-between gap-4"><h2 className="text-xl">{title}</h2><button type="button" aria-label="Close" className="-m-2 rounded-lg p-2 hover:bg-soft" onClick={() => ref.current?.close()}><X size={20} /></button></div>
           {children}
@@ -86,7 +86,7 @@ export function AddBtn({ planId, buy, className, children }: { planId: number; b
 export function Wish({ id, on, className = '' }: { id: number; on?: boolean; className?: string }) {
   const [busy, go] = useAct(), [v, set] = useState(Boolean(on))
   useEffect(() => set(Boolean(on)), [on])
-  return <button type="button" disabled={busy} aria-pressed={v} aria-label={v ? 'Remove from wishlist' : 'Save to wishlist'} className={`grid size-10 place-items-center rounded-full border border-line bg-card transition hover:border-link ${className}`} onClick={() => go(() => toggleWish(id), (r) => !r.error && set(!v))}><Heart size={18} className={v ? 'fill-[#d81e6b] text-[#d81e6b]' : 'text-ink'} /></button>
+  return <button type="button" disabled={busy} aria-pressed={v} aria-label={v ? 'Remove from wishlist' : 'Save to wishlist'} className={`grid size-9 place-items-center rounded-full border border-line bg-card transition hover:border-line2 ${className}`} onClick={() => go(() => toggleWish(id), (r) => !r.error && set(!v))}><Heart size={18} className={v ? 'fill-bad text-bad' : 'text-mute'} /></button>
 }
 export function Qty({ planId, qty }: { planId: number; qty: number }) {
   const [busy, go] = useAct(), b = 'grid size-10 place-items-center hover:bg-soft disabled:opacity-40'
@@ -97,7 +97,7 @@ export function CopyBtn({ text, label = 'Copy' }: { text: string; label?: string
   return <button type="button" className="btn-line btn-sm" onClick={async () => { await navigator.clipboard.writeText(text); set(true); setTimeout(() => set(false), 1600) }}>{ok ? <Check size={15} /> : <Copy size={15} />}{ok ? 'Copied' : label}</button>
 }
 export function Theme({ className = '' }: { className?: string }) {
-  return <button type="button" aria-label="Switch light or dark" className={`grid size-10 place-items-center rounded-lg hover:bg-white/10 ${className}`} onClick={() => { const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = t; try { localStorage.setItem('theme', t) } catch {} }}><Moon size={19} className="dark:hidden" /><Sun size={19} className="hidden dark:block" /></button>
+  return <button type="button" aria-label="Switch light or dark" className={`grid size-10 place-items-center rounded-lg text-mute transition-colors hover:bg-soft hover:text-ink ${className}`} onClick={() => { const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'light' : 'dark'; const set = () => { d.dataset.theme = t }; if (document.startViewTransition) document.startViewTransition(set); else set(); try { localStorage.setItem('theme', t) } catch {} }}><Moon size={19} className="dark:hidden" /><Sun size={19} className="hidden dark:block" /></button>
 }
 export function Countdown({ to, className = '' }: { to: string; className?: string }) {
   const [left, set] = useState<number | null>(null)
@@ -127,11 +127,11 @@ export function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
   const go = (to: string) => { setOpen(false); input.current?.blur(); router.push(to) }
   return (
     <form role="search" className="relative w-full" onSubmit={(e) => { e.preventDefault(); go(at >= 0 && list[at] ? `/p/${list[at].slug}` : `/search?q=${encodeURIComponent(v.trim())}`) }}>
-      <div className="flex h-12 items-center rounded-xl bg-white text-[#0a1033] ring-brand focus-within:ring-3">
-        <Search size={20} className="ml-4 shrink-0 text-[#59618a]" />
-        <input ref={input} autoFocus={autoFocus} value={v} onChange={(e) => { set(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 160)} placeholder="Search billing, ERP, design tools…" aria-label="Search software" autoComplete="off" className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-[#59618a]"
+      <div className="flex h-11 items-center rounded-xl border border-transparent bg-soft transition focus-within:border-link focus-within:bg-card focus-within:ring-3 focus-within:ring-link/20">
+        <Search size={20} className="ml-3.5 shrink-0 text-mute" />
+        <input ref={input} autoFocus={autoFocus} value={v} onChange={(e) => { set(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 160)} placeholder="Search billing, ERP, design tools…" aria-label="Search software" autoComplete="off" className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-mute"
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setAt((a) => Math.min(a + 1, list.length - 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setAt((a) => Math.max(a - 1, -1)) } if (e.key === 'Escape') setOpen(false) }} />
-        <button className="m-1.5 h-9 rounded-lg bg-brand px-4 font-semibold text-[#0a1033] hover:brightness-105 max-sm:hidden">Search</button>
+        <button className="mr-1.5 h-8 rounded-lg px-3 text-sm font-semibold text-link hover:bg-line max-sm:hidden">Search</button>
       </div>
       {open && list.length > 0 && (
         <ul className="pop absolute inset-x-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-xl border border-line bg-card py-1 text-ink shadow-lift">

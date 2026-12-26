@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(appUrl()), title: { default: 'ASD Shop: software built around what you need', template: '%s | ASD Shop' },
   description: 'Describe the software you need and an independent Indian maker builds it. Pay a small advance, chat with the maker, and pay the rest when it is ready.',
 }
-export const viewport: Viewport = { themeColor: '#101a4d', viewportFit: 'cover' }
+export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#17191c' }], viewportFit: 'cover' }
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>

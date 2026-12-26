@@ -1,14 +1,20 @@
-/** Every product is drawn as an app window. Sellers choose the colour and the screen art; no stock images needed. */
+/** Every product gets flat artwork from a colour and a pattern the seller picks; no stock images needed. */
 export const PALETTES = [
-  { n: 'Royal', bg: '#3350e8', a: '#ffd0b8', b: '#2137b0', ink: '#ffffff' }, { n: 'Graphite', bg: '#1b2038', a: '#ff8b5e', b: '#3a4268', ink: '#ffffff' },
-  { n: 'Sky', bg: '#c8d5ff', a: '#2b45c9', b: '#ffffff', ink: '#0d1a55' }, { n: 'Cyan', bg: '#0a7f97', a: '#a5f3ff', b: '#065668', ink: '#ffffff' },
-  { n: 'Volt', bg: '#c9f23c', a: '#1e4a0a', b: '#f3ffc9', ink: '#152d05' }, { n: 'Navy', bg: '#14346b', a: '#6fd0ff', b: '#0b204a', ink: '#ffffff' },
-  { n: 'Copper', bg: '#b4571f', a: '#ffe0b8', b: '#7b360d', ink: '#ffffff' }, { n: 'Silver', bg: '#dbe4e1', a: '#3350e8', b: '#ffffff', ink: '#13302a' },
-  { n: 'Forest', bg: '#0b3d2a', a: '#ffd25e', b: '#1a6a4a', ink: '#ffffff' }, { n: 'Coral', bg: '#e4573d', a: '#fff0c9', b: '#a5321c', ink: '#ffffff' },
-  { n: 'Teal', bg: '#0c6b62', a: '#7dfbe0', b: '#064a44', ink: '#ffffff' }, { n: 'Violet', bg: '#4c3aa8', a: '#c6f5ff', b: '#32247a', ink: '#ffffff' },
+  { n: 'Blue', bg: '#2459d6', a: '#dbe7ff', b: '#174099' },
+  { n: 'Graphite', bg: '#2b2f36', a: '#f0f1f3', b: '#555c68' },
+  { n: 'Ice', bg: '#dfe8f7', a: '#1f4fbf', b: '#b2c6ec' },
+  { n: 'Teal', bg: '#0f6e7c', a: '#d3f4f7', b: '#0a4e58' },
+  { n: 'Sand', bg: '#ece3d3', a: '#7a4a16', b: '#d3c3a6' },
+  { n: 'Navy', bg: '#1c2f55', a: '#a9c7ff', b: '#3a5288' },
+  { n: 'Rust', bg: '#a9502b', a: '#ffe6d6', b: '#7c3516' },
+  { n: 'Silver', bg: '#e4e6ea', a: '#2b2f36', b: '#c2c7cf' },
+  { n: 'Pine', bg: '#1f4d3c', a: '#d8efdf', b: '#3a7a62' },
+  { n: 'Brick', bg: '#b23a3f', a: '#ffe3e1', b: '#822327' },
+  { n: 'Sea', bg: '#cfe9e4', a: '#0d5f56', b: '#9fd0c7' },
+  { n: 'Plum', bg: '#5a3a7e', a: '#ecdcff', b: '#40265e' },
 ]
 const N = [0, 1, 2, 3, 4, 5, 6, 7]
-/** Die patterns, drawn on a 100 × 60 field: a = highlight, b = base. */
+/** Patterns, drawn on a 100 × 60 field: a = highlight, b = base. */
 export const ART: Record<string, (a: string, b: string) => React.ReactNode> = {
   circuit: (a, b) => <g fill="none" stroke={b} strokeWidth="3.4" strokeLinecap="round"><path d="M0 12 H26 L38 24 H62 L74 12 H100 M0 48 H22 L36 34 H64 L78 48 H100 M50 0 V60 M14 0 V12 M86 60 V48" /><g fill={a} stroke="none"><rect x="39" y="19" width="22" height="22" rx="3" /><circle cx="14" cy="12" r="4.500" /><circle cx="86" cy="48" r="4.500" /><circle cx="86" cy="12" r="3" /><circle cx="14" cy="48" r="3" /></g></g>,
   matrix: (a, b) => N.flatMap((x) => N.slice(0, 5).map((y) => <rect key={`${x}${y}`} x={3 + x * 12} y={2 + y * 11.4} width="9.6" height="9" rx="1.6" fill={(x * 3 + y * 5) % 7 < 2 ? a : b} />)),
@@ -24,21 +30,11 @@ export const ART: Record<string, (a: string, b: string) => React.ReactNode> = {
 }
 export const PATTERNS = Object.keys(ART)
 
-export function Chip({ name, maker, palette, pattern, w = 150, flat, className = '' }: { name: string; maker?: string; palette: number; pattern: string; w?: number | string; flat?: boolean; className?: string }) {
-  const p = PALETTES[palette % PALETTES.length], long = Math.max(...name.split(/\s+/).map((x) => x.length), 5), size = typeof w === 'number' ? `${w}px` : w
-  return (
-    <div className={`chip ${flat ? 'chip-flat' : ''} ${className}`} style={{ '--w': size, '--c': p.bg, '--a': p.a, '--e': `color-mix(in oklab, ${p.bg} 55%, #050818)`, color: p.ink } as React.CSSProperties} aria-hidden>
-      <div className="in">
-        <i className="back" />
-        <i className="slab" style={{ '--z': 0 } as React.CSSProperties} /><i className="slab" style={{ '--z': 1 } as React.CSSProperties} />
-        <div className="top">
-          <div className="bar"><i /><i /><i /></div>
-          <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet" className="die">{(ART[pattern] ?? ART.circuit)(p.a, p.b)}</svg>
-          <div className="name" style={{ fontSize: `calc(var(--w) * ${Math.min(0.128, 1.02 / long).toFixed(3)})` }}>{name}</div>
-          <div className="maker">{maker ?? ''}</div>
-          <i className="sheen" />
-        </div>
-      </div>
-    </div>
-  )
-}
+const Art = ({ palette, pattern }: { palette: number; pattern: string }) => { const p = PALETTES[palette % PALETTES.length]; return <svg viewBox="0 0 100 60" aria-hidden>{(ART[pattern] ?? ART.circuit)(p.a, p.b)}</svg> }
+const bg = (palette: number) => ({ '--c': PALETTES[palette % PALETTES.length].bg }) as React.CSSProperties
+/** Small square product icon. */
+export const Chip = ({ palette, pattern, w = 56, className = '' }: { name?: string; palette: number; pattern: string; w?: number; className?: string }) => <span aria-hidden className={`chip ${className}`} style={{ ...bg(palette), '--w': `${w}px` } as React.CSSProperties}><Art palette={palette} pattern={pattern} /></span>
+/** Wide artwork for cards and product pages. Shows the first screenshot when there is one. */
+export const Cover = ({ palette, pattern, image, className = '' }: { palette: number; pattern: string; image?: string | null; className?: string }) => <span aria-hidden className={`cover ${className}`} style={bg(palette)}>
+  {/* eslint-disable-next-line @next/next/no-img-element */}
+  {image ? <img src={`/media/${image}`} alt="" loading="lazy" /> : <Art palette={palette} pattern={pattern} />}</span>

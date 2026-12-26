@@ -23,7 +23,7 @@ export default async function Cart() {
     <div className="wrap pt-8"><h1 className="mb-6 text-3xl">Your cart</h1>
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_380px]">
         <ul className="card divide-y divide-line">{lines.map((l) => (
-          <li key={l.plan_id} className="flex flex-wrap items-center gap-x-7 gap-y-4 p-5 pl-7"><Chip name={l.name} palette={l.palette} pattern={l.pattern} w={64} />
+          <li key={l.plan_id} className="flex flex-wrap items-center gap-x-5 gap-y-4 p-5"><Chip name={l.name} palette={l.palette} pattern={l.pattern} w={64} />
             <div className="min-w-44 flex-1"><Link href={`/p/${l.slug}`} className="text-lg font-semibold hover:underline">{l.name}</Link><p className="text-[15px] text-mute">{l.plan_name}, {term(l.term_days)}, by {l.store_name}</p>{!l.available && <p className="font-semibold text-bad">No longer available</p>}</div>
             <Qty planId={l.plan_id} qty={l.qty} /><div className="num w-24 text-right"><b className="text-lg">{inr(l.price * l.qty)}</b>{l.mrp > l.price && <s className="block text-sm text-mute">{inr(l.mrp * l.qty)}</s>}</div>
             <ActBtn action={setQty.bind(null, l.plan_id, 0)} className="text-sm font-semibold text-mute hover:text-bad">Remove</ActBtn></li>))}</ul>

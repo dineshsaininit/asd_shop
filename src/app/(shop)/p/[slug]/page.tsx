@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { Check, ExternalLink, KeyRound, RotateCcw, ReceiptIndianRupee } from 'lucide-react'
 import { askQuestion, writeReview } from '@/actions/shop'
-import { Chip } from '@/components/Chip'
+import { Cover } from '@/components/Chip'
 import { Buy } from '@/components/Buy'
 import { CompareBtn, Form, Remember, StarInput, Submit, Wish } from '@/components/client'
 import { Card, Rating, Stars, Status, Verified } from '@/components/ui'
@@ -39,11 +39,11 @@ export default async function Page({ params }: P) {
         <nav aria-label="Breadcrumb" className="mb-4 text-[15px] text-mute"><Link href="/" className="hover:underline">Home</Link> / <Link href={`/search?category=${p.category_slug}`} className="hover:underline">{p.category}</Link> / <span className="text-ink">{p.name}</span></nav>
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_390px]">
           <div className="min-w-0">
-            <div className="stage pull relative grid place-items-center overflow-hidden rounded-3xl border border-line py-10 [--cw:190px] sm:py-16 sm:[--cw:250px]"><Chip name={p.name} maker={p.store_name} palette={p.palette} pattern={p.pattern} w="var(--cw)" />{!live && <div className="absolute top-4 left-4"><Status s={p.status} /></div>}<Wish id={p.id} on={Boolean(wish)} className="absolute top-4 right-4" /></div>
-            {p.images.length > 0 && <div className="rail mt-4">{p.images.map((i: string, n: number) => <a key={i} href={`/media/${i}`} target="_blank" rel="noreferrer">
+            <div className="pull relative"><Cover palette={p.palette} pattern={p.pattern} image={p.images[0]} className="aspect-[16/9] w-full rounded-2xl border border-line" />{!live && <div className="absolute top-4 left-4"><Status s={p.status} /></div>}<Wish id={p.id} on={Boolean(wish)} className="absolute top-4 right-4" /></div>
+            {p.images.length > 1 && <div className="rail mt-4">{p.images.map((i: string, n: number) => <a key={i} href={`/media/${i}`} target="_blank" rel="noreferrer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/media/${i}`} alt={`${p.name} screenshot ${n + 1}`} loading="lazy" className="h-56 rounded-xl border border-line object-cover" /></a>)}</div>}
-            <div className="mt-6 sm:mt-8"><h1 className="text-4xl sm:text-5xl">{p.name}</h1><p className="mt-3 max-w-2xl text-lg leading-snug text-mute sm:text-xl">{p.tagline}</p>
+            <div className="mt-6 sm:mt-8"><h1 className="text-3xl sm:text-4xl">{p.name}</h1><p className="mt-3 max-w-2xl text-lg leading-snug text-mute">{p.tagline}</p>
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2"><a href="#reviews"><Rating v={p.rating_avg} n={p.rating_count} /></a>{p.sold > 0 && <span className="num text-mute">{num(p.sold)} sold</span>}<span>by <Link href={`/store/${p.seller_slug}`} className="link">{p.store_name}</Link> <Verified /></span><CompareBtn item={{ id: p.id, name: p.name, palette: p.palette, pattern: p.pattern }} /></div></div>
             <div className="mt-6 lg:hidden"><Buy bar custom={p.custom ? cfg.advanceBps : undefined} productId={p.id} plans={plans as never} blocked={blocked} dealEnds={p.on_deal ? new Date(p.deal_ends_at).toISOString() : undefined} /></div>
             {p.features.length > 0 && <section className="mt-10"><H>What you get</H><ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">{p.features.map((f: string) => <li key={f} className="flex gap-3"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-oksoft text-ok"><Check size={13} strokeWidth={3} /></span>{f}</li>)}</ul></section>}

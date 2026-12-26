@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { startOrder, useCode as applyCode } from '@/actions/project'
 import { dropCoupon } from '@/actions/shop'
 import { Attach } from '@/components/ChatBox'
-import { Chip } from '@/components/Chip'
+import { Cover } from '@/components/Chip'
 import { ActBtn, Form, Submit } from '@/components/client'
 import { PayForm } from '@/components/Pay'
 import { Field } from '@/components/ui'
@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ plan: string 
   let c: Row | null = null
   if (code) try { c = await findCoupon(code, lines, u.id) } catch {}
   const t = quote(lines, c, cfg.gstBps, 0), pay = split(t.total, cfg.advanceBps), today = new Date(Date.now() + 19800_000).toISOString().slice(0, 10)
-  return <div className="wrap max-w-6xl! pt-8"><h1 className="text-4xl">Tell {l.store_name} what you need</h1><p className="mt-2 mb-7 text-lg text-mute">Pay {inr(pay.advance)} now. You pay the other {inr(pay.balance)} only after it is delivered.</p>
+  return <div className="wrap max-w-6xl! pt-8"><h1 className="text-3xl">Tell {l.store_name} what you need</h1><p className="mt-2 mb-7 text-lg text-mute">Pay {inr(pay.advance)} now. You pay the other {inr(pay.balance)} only after it is delivered.</p>
     {own || !l.available ? <p className="card p-6 text-lg">{own ? "This is your own product, so you can't order it." : 'This product is not available right now.'} <Link href={`/p/${l.slug}`} className="link">Back to the product</Link></p> :
     <div className="grid items-start gap-7 lg:grid-cols-[1fr_360px]">
       <div className="card p-6 sm:p-8"><PayForm start={startOrder.bind(null, id)} what={`Advance for ${l.name}`} label={pay.advance ? `Pay ${inr(pay.advance)} advance` : 'Send my order'} className="grid gap-5 sm:grid-cols-2 [&_.min-h-13]:sm:col-span-2">
@@ -35,7 +35,7 @@ export default async function Page({ params }: { params: Promise<{ plan: string 
         <Field label="Company (optional)"><input name="company" className="field" autoComplete="organization" defaultValue={u.company ?? ''} /></Field><Field label="GSTIN (optional)"><input name="gstin" className="field uppercase" maxLength={15} defaultValue={u.gstin ?? ''} /></Field>
         <p className="text-sm text-mute sm:col-span-2">You can cancel for a full refund of the advance until the maker accepts. By paying you accept the <Link href="/help/terms" className="link">terms</Link> and <Link href="/help/refunds" className="link">refund policy</Link>.</p>
       </PayForm></div>
-      <aside className="card overflow-hidden lg:sticky lg:top-36"><div className="stage pull grid place-items-center py-8"><Chip name={l.name} maker={l.store_name} palette={l.palette} pattern={l.pattern} w={130} /></div><div className="p-5"><p className="text-lg font-semibold">{l.name}</p><p className="text-mute">{l.plan_name}, {term(l.term_days)}</p>
+      <aside className="card overflow-hidden lg:sticky lg:top-36"><Cover palette={l.palette} pattern={l.pattern} className="aspect-[16/9] w-full border-b border-line" /><div className="p-5"><p className="text-lg font-semibold">{l.name}</p><p className="text-mute">{l.plan_name}, {term(l.term_days)}</p>
         <dl className="num mt-4 space-y-2 border-t border-line pt-4"><div className="flex justify-between"><dt>Price, GST included</dt><dd>{inr(t.subtotal)}</dd></div>{t.discount > 0 && <div className="flex justify-between text-ok"><dt>Coupon {c?.code}</dt><dd>−{inr(t.discount)}</dd></div>}<div className="flex items-baseline justify-between text-lg font-bold"><dt>Pay now</dt><dd className="text-2xl">{inr(pay.advance)}</dd></div><div className="flex justify-between text-mute"><dt>After delivery</dt><dd>{inr(pay.balance)}</dd></div></dl>
         <div className="mt-4 border-t border-line pt-4">{c ? <ActBtn action={dropCoupon} className="link text-[15px]">Remove coupon</ActBtn> : <Form action={applyCode.bind(null, id)} className="flex gap-2"><input name="code" className="field uppercase" placeholder="Coupon code" aria-label="Coupon code" required /><Submit className="btn-line">Apply</Submit></Form>}</div></div></aside>
     </div>}</div>
